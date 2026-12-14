@@ -1,0 +1,2035 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0">
+<title>Tulip Bikes CODP-Spiel</title>
+<meta name="claude:search" content="Tulip Bikes ist ein Lernspiel zum Customer Order Decoupling Point (CODP). Ein Team aus Sales, Operations und Einkauf wählt über 12 Wochen pro Produktlinie MTS, ATO oder MTO, stellt den Vorrat ein und spielt Reaktionskarten. Comic-Look, Deutsch, mit geheimen Rollenkarten fürs Handy. Serious Game, Planspiel, Supply-Chain-Simulation.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* Layout: Comic-Heft. Weisse Panels mit dicker schwarzer Kontur und hartem Schatten auf gepunktetem Papier.
+   Ein Arbeitsstrang von oben nach unten: Story-Panel, Team-Sprechblasen, Linien mit CODP-Kette, Kartenhand.
+   Bewusst ein einziges helles Erscheinungsbild (gedrucktes Comic), deshalb kein Dunkelmodus. */
+:root{
+  --ink:#151515; --paper:#FFFFFF; --bg:#EAF2FB; --dot:#C9DAEE; --mute:#5A6470; --rule:#D5DCE4;
+  --yellow:#FFD23F; --red:#F0443E; --teal:#19B5A5; --blue:#3D8BFD; --pink:#FF7EB6; --orange:#F2742B; --purple:#9B6BFF; --green:#2EBD6B;
+  --push:#E3E7EC; --pull:#BFEFE9;
+  --c-sales:#FF9CC8; --c-ops:#8DBBFF; --c-buy:#FFD56B;
+  --l-entry:#0E9C8E; --l-mid:#7B4FE0; --l-prem:#E0561B;
+  --f-display:'Bangers','Impact','Arial Narrow Bold',sans-serif;
+  --f-body:'Comic Neue','Comic Sans MS','Trebuchet MS',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:400 16px/1.45 var(--f-body);
+  background-color:var(--bg);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.8px);background-size:16px 16px;
+  padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1100px;margin:0 auto;padding-block:16px 110px;display:flex;flex-direction:column;gap:22px}
+.wrap.narrow{max-width:520px;padding-block:16px 40px}
+h1,h2,h3,h4{font-family:var(--f-display);font-weight:400;line-height:1.05;margin:0;letter-spacing:.03em;text-wrap:balance}
+h1{font-size:clamp(40px,8vw,76px)} h2{font-size:clamp(28px,4.4vw,40px)} h3{font-size:24px} h4{font-size:19px}
+p{margin:0} b,strong{font-weight:700}
+.mute{color:var(--mute)} .small{font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.eyebrow{font:400 15px/1 var(--f-display);letter-spacing:.08em;display:inline-block;background:var(--ink);color:#fff;padding:5px 9px 4px;border-radius:5px;transform:rotate(-1.5deg)}
+.eyebrow.t-warn{background:var(--orange)} .eyebrow.t-crit{background:var(--red)} .eyebrow.t-good{background:var(--green)} .eyebrow.yellow{background:var(--yellow);color:var(--ink)}
+
+.panel{background:var(--paper);border:3px solid var(--ink);border-radius:14px 10px 16px 11px;box-shadow:5px 5px 0 var(--ink);padding:18px;min-width:0}
+.panel.flat{box-shadow:none}
+.btn{font:400 22px/1 var(--f-display);letter-spacing:.05em;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:12px 22px 10px;transition:transform .08s,box-shadow .08s}
+.btn:hover{background:#FFDD66} .btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{background:#E3E3E3;color:#8A8A8A;box-shadow:2px 2px 0 var(--ink)}
+.btn.sec{background:#fff;font-size:18px;padding:9px 16px 7px} .btn.sec:hover{background:#F3F3F3}
+.btn.big{font-size:28px;padding:14px 30px 12px}
+.linkbtn{background:none;border:0;padding:0;text-decoration:underline;font-weight:700}
+
+/* Kopfleiste */
+.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);background-image:radial-gradient(var(--dot) 1.6px,transparent 1.8px);background-size:16px 16px;
+  padding-block:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between;border-bottom:3px solid var(--ink)}
+.brand{display:flex;align-items:center;gap:8px;font:400 24px/1 var(--f-display);letter-spacing:.04em}
+.brand svg{width:30px;height:30px}
+.railr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pills{display:flex;gap:4px;flex-wrap:wrap}
+.pill{width:26px;height:30px;border:2.5px solid var(--ink);border-radius:7px;display:grid;place-items:center;font:700 13px var(--f-body);background:#fff;position:relative}
+.pill.win{background:var(--yellow)} .pill.done{opacity:.5} .pill.cur{background:var(--ink);color:#fff;transform:scale(1.14) rotate(-3deg)}
+.pill::after{content:"";position:absolute;left:3px;right:3px;bottom:-8px;height:4px;border-radius:2px}
+.pill.t-warn::after{background:var(--orange)} .pill.t-crit::after{background:var(--red)} .pill.t-good::after{background:var(--green)}
+.codechip{font:700 14px var(--f-body);background:#fff;border:2.5px solid var(--ink);border-radius:8px;padding:4px 9px}
+
+/* Titel */
+.cover{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center}
+.cover .scene{width:100%;height:auto;aspect-ratio:320/180;border:3px solid var(--ink);border-radius:12px;display:block}
+.cover h1 span{display:inline-block;background:var(--yellow);padding:0 10px;border:3px solid var(--ink);border-radius:8px;transform:rotate(-2deg);box-shadow:4px 4px 0 var(--ink)}
+.lead{font-size:18px;max-width:56ch}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px}
+.cols>*{min-width:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+.steps li::before{content:counter(s);font:400 20px/30px var(--f-display);width:32px;height:32px;border:3px solid var(--ink);border-radius:50%;text-align:center;background:var(--yellow)}
+.choice{display:flex;gap:8px;flex-wrap:wrap}
+.choice button{flex:1 1 130px;text-align:left;padding:8px 12px;border:3px solid var(--ink);border-radius:10px;background:#fff;font-weight:700}
+.choice button[aria-pressed="true"]{background:var(--yellow);box-shadow:3px 3px 0 var(--ink)}
+.choice small{display:block;font-weight:400;font-size:13px}
+
+/* CODP-Kette */
+.pipe{position:relative;display:grid;grid-template-columns:repeat(5,1fr);padding-top:24px}
+.node{font-size:12px;font-weight:700;text-align:center;padding:9px 2px;line-height:1.15;border:2.5px solid var(--ink);border-left-width:0;background:var(--pull);min-width:0;overflow-wrap:anywhere;transition:background .25s}
+.node:first-child{border-left-width:2.5px;border-radius:9px 0 0 9px} .node:last-child{border-radius:0 9px 9px 0}
+.node.push{background:var(--push)}
+.cut{position:absolute;top:0;bottom:-4px;width:0;border-left:4px dashed var(--red);transition:left .35s cubic-bezier(.5,1.6,.5,1);pointer-events:none}
+.cut span{position:absolute;top:-2px;left:-2px;transform:translateX(-50%) rotate(-3deg);font:400 15px/1 var(--f-display);letter-spacing:.06em;background:var(--red);color:#fff;padding:4px 7px 3px;border-radius:5px;border:2px solid var(--ink);white-space:nowrap}
+.cut.l0 span{transform:rotate(-3deg);left:-4px} .cut.l4 span{transform:translateX(-100%) rotate(-3deg);left:2px}
+.legend{display:flex;gap:14px;font-size:13px;margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:2px solid var(--ink)}
+.strats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px}
+.strat{display:grid;gap:10px;align-content:start}
+.strat h3 small{font:700 14px var(--f-body);letter-spacing:0;display:block;margin-top:2px}
+.pc{display:grid;gap:6px;font-size:15px}
+.pc div{display:grid;grid-template-columns:22px 1fr;gap:6px}
+.pc i{font:400 18px/1.1 var(--f-display);font-style:normal}
+.pc .p i{color:var(--green)} .pc .c i{color:var(--red)} .pc .f i{color:var(--blue)}
+
+/* Team aufstellen */
+.codebox{display:flex;gap:8px;justify-content:center}
+.codebox span{font:400 54px/1 var(--f-display);width:56px;padding:10px 0 4px;text-align:center;background:#fff;border:3px solid var(--ink);border-radius:10px;box-shadow:4px 4px 0 var(--ink)}
+.qr{width:min(100%,230px);aspect-ratio:1;margin:0 auto;border:3px solid var(--ink);border-radius:10px;background:#fff;padding:6px;display:grid;place-items:center;text-align:center}
+.qr svg{width:100%;height:100%;display:block}
+.linkrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.linktxt{flex:1 1 200px;min-width:0;font:700 14px ui-monospace,Menlo,Consolas,monospace;background:#F3F6FA;border:2px dashed var(--ink);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;user-select:all}
+input[type=text],input[type=tel]{font:700 16px var(--f-body);border:3px solid var(--ink);border-radius:10px;padding:9px 12px;background:#fff;color:var(--ink);width:100%}
+.slots{display:grid;gap:10px}
+.slot{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center;border:2.5px solid var(--ink);border-radius:10px;padding:8px 10px;background:#fff}
+.slot .q{width:54px;height:58px;border:2.5px solid var(--ink);border-radius:9px;display:grid;place-items:center;font:400 34px var(--f-display)}
+
+/* Figuren */
+.portrait{border:3px solid var(--ink);border-radius:12px;overflow:hidden;display:block;background-image:radial-gradient(rgba(255,255,255,.75) 2px,transparent 2.2px);background-size:10px 10px;flex:none}
+.portrait .face{display:block;width:100%;height:auto}
+.bg-sales{background-color:var(--c-sales)} .bg-ops{background-color:var(--c-ops)} .bg-buy{background-color:var(--c-buy)}
+.rolechip{font:400 14px/1 var(--f-display);letter-spacing:.06em;border:2px solid var(--ink);border-radius:5px;padding:3px 6px 2px;display:inline-block}
+
+/* Charakterkarte */
+.ccard{display:grid;gap:14px}
+.ccard .top{display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:center}
+.ccard .top .portrait{width:118px}
+.ccard h2{font-size:32px}
+.goal{background:var(--yellow);border:3px solid var(--ink);border-radius:10px;padding:12px;position:relative}
+.goal .eyebrow{position:absolute;top:-12px;left:10px}
+.pm{display:grid;gap:8px}
+.pm div{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start}
+.pm i{font-size:0;position:relative;width:26px;height:26px;border:2.5px solid var(--ink);border-radius:50%;display:block;flex:none}
+.pm i::before,.pm .p i::after{content:"";position:absolute;left:50%;top:50%;width:54%;height:3px;border-radius:2px;background:#fff;transform:translate(-50%,-50%)}
+.pm .p i::after{transform:translate(-50%,-50%) rotate(90deg)}
+.pm .p i{background:var(--green);color:#fff} .pm .m i{background:var(--red);color:#fff}
+.quote{font-size:19px;font-weight:700;font-style:italic;border:3px solid var(--ink);border-radius:16px;padding:10px 14px;position:relative;background:#fff}
+.quote::after{content:"";position:absolute;left:34px;top:-11px;width:16px;height:16px;background:#fff;border-left:3px solid var(--ink);border-top:3px solid var(--ink);transform:rotate(45deg)}
+
+/* Reaktionskarten */
+.rcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.rcard{position:relative;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px 12px 12px;display:grid;gap:6px;align-content:start;box-shadow:3px 3px 0 var(--ink);transition:transform .1s}
+button.rcard:hover:not(:disabled){transform:translateY(-3px) rotate(-.6deg)}
+.rcard .hd{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center}
+.rcard .cicon{width:44px;height:44px}
+.rcard h4{font-size:20px}
+.rcard .fl{font-style:italic;font-size:14px}
+.rcard .ef{font-size:14.5px;font-weight:700}
+.rcard .pr{font-size:13.5px}
+.rcard.sel{background:var(--yellow);transform:rotate(-1.2deg) scale(1.02);box-shadow:5px 5px 0 var(--ink)}
+.rcard.used{background:#EDEDED;box-shadow:none;opacity:.72}
+.rcard .stamp{position:absolute;right:8px;top:8px;font:400 14px/1 var(--f-display);letter-spacing:.06em;color:var(--red);border:2.5px solid var(--red);border-radius:5px;padding:3px 5px 2px;transform:rotate(8deg);background:#fff}
+.hand{display:grid;gap:10px}
+.hand .who{display:flex;gap:10px;align-items:center}
+.hand .who .portrait{width:44px}
+.pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.pick button{border:2.5px solid var(--ink);border-radius:8px;background:#fff;padding:4px 9px;font-weight:700;font-size:14px}
+.pick button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.insider{background:#FFF3B8;border:3px dashed var(--ink);border-radius:12px;padding:12px;font-weight:700}
+
+/* Story */
+.story{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:center}
+.story .scene{width:100%;height:auto;aspect-ratio:320/180;border:3px solid var(--ink);border-radius:10px;display:block}
+.story .txt{display:grid;gap:10px;justify-items:start}
+.story .txt p{max-width:62ch;font-size:17px}
+.todo{background:#F3F6FA;border:2.5px dashed var(--ink);border-radius:10px;padding:10px 12px;width:100%}
+.todo ol{margin:4px 0 0;padding-left:20px;display:grid;gap:2px}
+.fc{font-size:14px;color:var(--mute)}
+
+/* Team-Sprechblasen */
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.voice{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:start;min-width:0}
+.voice .portrait{width:76px}
+.voice .nm{font:400 19px/1.1 var(--f-display);letter-spacing:.03em}
+.bub{position:relative;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 12px;font-size:15px;margin-top:6px;min-width:0}
+.bub::before{content:"";position:absolute;left:-10px;top:16px;width:14px;height:14px;background:#fff;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg)}
+.bub b{display:block;margin-top:4px}
+.meter{height:14px;background:#fff;border:2.5px solid var(--ink);border-radius:8px;overflow:hidden;margin-top:8px}
+.meter i{display:block;height:100%;background:var(--green);border-right:2.5px solid var(--ink)}
+.meter.lo i{background:var(--red)} .meter.md i{background:var(--yellow)}
+
+/* Linien */
+.lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:start}
+.line{display:grid;gap:12px}
+.line header{display:grid;gap:6px}
+.line h3{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.line h3 small{font:700 13px var(--f-body);letter-spacing:0;background:var(--ink);color:#fff;border-radius:5px;padding:2px 6px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font-size:12.5px;font-weight:700;border:2px solid var(--ink);border-radius:6px;padding:1px 6px;background:#fff}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{border:3px solid var(--ink);border-radius:10px;background:#fff;padding:7px 4px 5px;font:400 22px/1 var(--f-display);letter-spacing:.05em;display:grid;gap:2px;justify-items:center}
+.seg button small{font:700 12px var(--f-body);letter-spacing:0}
+.seg button[aria-pressed="true"]{background:var(--teal);color:#fff;box-shadow:3px 3px 0 var(--ink);transform:rotate(-1.5deg)}
+.seg button:disabled{opacity:.45} .seg button[aria-pressed="true"]:disabled{opacity:1;background:#8E99A5;box-shadow:none;transform:none}
+.lock{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;border-radius:8px;padding:6px 9px;border:2.5px solid var(--ink)}
+.lock.open{background:var(--yellow)} .lock.shut{background:#E3E7EC}
+.lock svg{width:20px;height:20px;flex:none}
+.note{font-size:14.5px;min-height:42px}
+.cost{font-size:13.5px;font-weight:700;color:var(--red)}
+.slider{display:grid;gap:4px;font-size:14.5px}
+.slider .top{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.slider .top b{white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--teal);height:24px} input[type=range]:disabled{opacity:.35}
+.ramp{display:grid;gap:4px;font-size:13.5px}
+.ramp .barr{height:12px;border:2.5px solid var(--ink);border-radius:7px;background:#fff;overflow:hidden}
+.ramp .barr i{display:block;height:100%;background:var(--blue)}
+.stockline{font-size:13px;color:var(--mute);border-top:2px dashed var(--rule);padding-top:8px}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid var(--ink);z-index:6;
+  padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.bar>div{max-width:1100px;margin:0 auto;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar .hint{font-weight:700;font-size:15px;flex:1 1 200px;min-width:0}
+
+/* Ergebnis */
+.big4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stat{border:3px solid var(--ink);border-radius:12px;padding:10px 12px;background:#fff;display:grid;gap:2px}
+.stat .v{font:400 34px/1 var(--f-display);letter-spacing:.03em} .stat .l{font-size:13.5px;font-weight:700}
+.stat.bad{background:#FFD9D6} .stat.good{background:#D5F5E3}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px}
+.kpi{display:grid;gap:0} .kpi .v{font:400 28px/1.05 var(--f-display);letter-spacing:.03em} .kpi .l{font-size:12.5px;font-weight:700;color:var(--mute)}
+.v.crit{color:var(--red)} .v.warn{color:var(--orange)} .v.good{color:var(--green)}
+.lights{display:grid;gap:5px}
+.light{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:center;font-size:14px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--green);border:2.5px solid var(--ink)} .dot.warn{background:var(--yellow)} .dot.crit{background:var(--red)}
+.why{background:#FFF7CF;border:2.5px solid var(--ink);border-radius:10px;padding:10px 12px;font-size:15px}
+.why .eyebrow{margin-bottom:6px}
+details.more{border:2.5px dashed var(--ink);border-radius:10px;padding:8px 12px;background:#fff}
+details.more>summary{cursor:pointer;font-weight:700}
+details.more ul{margin:8px 0 2px;padding-left:20px;display:grid;gap:5px;font-size:14.5px}
+details.deep{background:#fff;border:3px solid var(--ink);border-radius:14px 10px 16px 11px;box-shadow:5px 5px 0 var(--ink);padding:0}
+details.deep>summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+details.deep>summary::-webkit-details-marker{display:none}
+details.deep>summary h3{font-size:26px}
+details.deep>summary::after{content:"+";font:400 34px/1 var(--f-display);width:36px;height:36px;border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;background:var(--yellow);flex:none}
+details.deep[open]>summary::after{content:"–"}
+details.deep>.in{padding:0 18px 18px;display:grid;gap:16px}
+details.deep>.in>*{min-width:0}
+.played{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.played .cicon{width:46px;height:46px;flex:none}
+
+/* Schluss */
+.verdict{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start}
+.verdict .dot{margin-top:4px;width:18px;height:18px}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th,.tbl td{text-align:left;padding:7px 9px;border-bottom:2px solid var(--rule);white-space:nowrap}
+.tbl th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.own td{background:#FFF7CF;font-weight:700}
+.scroll{overflow-x:auto}
+.reveal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.rev{display:grid;gap:10px;align-content:start;position:relative}
+.rev .top{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center}
+.rev .portrait{width:84px}
+.bigstamp{font:400 26px/1 var(--f-display);letter-spacing:.06em;border:4px solid;border-radius:8px;padding:6px 10px 3px;transform:rotate(-5deg);display:inline-block;justify-self:start;background:#fff}
+.bigstamp.y{color:var(--green);border-color:var(--green)} .bigstamp.n{color:var(--red);border-color:var(--red)}
+.weeks{display:flex;gap:3px;flex-wrap:wrap}
+.weeks i{width:20px;height:20px;border:2px solid var(--ink);border-radius:5px;font:700 11px/16px var(--f-body);text-align:center;font-style:normal;background:#FFD9D6}
+.weeks i.y{background:#BDF0D2}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--ink);font:700 11px var(--f-body)} .chart .grid{stroke:var(--rule);stroke-width:1.5}
+.chart .band-warn{fill:var(--orange);opacity:.14} .chart .band-crit{fill:var(--red);opacity:.14}
+.chart path{fill:none;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+.s-entry{stroke:var(--l-entry);fill:var(--l-entry)} .s-mid{stroke:var(--l-mid);fill:var(--l-mid)} .s-prem{stroke:var(--l-prem);fill:var(--l-prem)}
+.s-sales{stroke:#D6398A;fill:#D6398A} .s-ops{stroke:#2167D8;fill:#2167D8} .s-buy{stroke:#B98600;fill:#B98600}
+.chart text.lbl{stroke:none} .chart circle{stroke:var(--ink);stroke-width:1.5}
+.grid-dec{display:grid;gap:4px;font-size:11px;font-weight:700}
+.dec-row{display:grid;grid-template-columns:86px repeat(12,minmax(34px,1fr));gap:3px;align-items:center}
+.dec-row span{text-align:center;padding:5px 0;border-radius:5px;border:2px solid var(--ink);background:#fff}
+.dec-row .h{border-color:transparent;background:none} .dec-row .nm{text-align:left;border-color:transparent;background:none;font-size:13px}
+.dec-row .MTS{background:var(--push)} .dec-row .ATO{background:var(--pull)} .dec-row .MTO{background:var(--teal);color:#fff}
+.phase{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.phase>div{border:2.5px solid var(--ink);border-radius:10px;padding:12px;display:grid;gap:6px;align-content:start;background:#fff}
+.phase ul,.plain{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+
+/* Overlay */
+.ovl{position:fixed;inset:0;background:rgba(21,21,21,.72);z-index:20;display:grid;place-items:start center;overflow:auto;padding:max(20px,env(safe-area-inset-top,0px)) 16px 30px}
+.ovl>.panel{max-width:560px;width:100%;display:grid;gap:14px}
+.ovl>.panel.wide{max-width:900px}
+
+@media (max-width:720px){
+  .cover,.story{grid-template-columns:1fr}
+  .codebox span{font-size:44px;width:48px}
+  .ccard .top{grid-template-columns:96px 1fr} .ccard .top .portrait{width:96px}
+  .btn.big{font-size:24px;padding:12px 22px 10px}
+}
+@media (max-width:720px){
+  /* Handy: schmale Kopfleiste und schmale Fussleiste, damit der Inhalt Platz hat */
+  .rail{padding-block:6px;gap:6px}
+  .rail .brand{display:none}
+  .railr{gap:6px;flex:1 1 0;min-width:0}
+  .pills{gap:3px} .pill{width:21px;height:24px;font-size:11px;border-width:2px;border-radius:6px} .pill::after{bottom:-6px;height:3px}
+  .rail .btn.sec{font-size:14px;padding:5px 9px 4px;box-shadow:2px 2px 0 var(--ink);border-width:2.5px}
+  .codechip{font-size:12px;padding:3px 6px;border-width:2px}
+  .bar{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  .bar>div{gap:8px;flex-wrap:nowrap}
+  .bar .hint{flex:1 1 0;font-size:13px;line-height:1.25}
+  .bar .btn{font-size:18px;padding:9px 13px 7px;white-space:nowrap;box-shadow:3px 3px 0 var(--ink)}
+  .wrap{padding-block:10px 90px;gap:16px}
+  .panel{padding:14px}
+  .voice{grid-template-columns:56px 1fr;gap:10px} .voice .portrait{width:56px}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.qline{font-size:13.5px;background:#F3F6FA;border:2px solid var(--ink);border-radius:8px;padding:5px 9px}
+.codechip.cash{background:#D5F5E3} .codechip.cash.neg{background:#FFD9D6}
+.s-own{stroke:var(--teal);fill:var(--teal)} .s-sq{stroke:#8A8F98;fill:#8A8F98}
+.receipt td{white-space:normal} .receipt td.n{white-space:nowrap}
+.stat .l .mute{font-weight:400}
+.stat.a-green,.codechip.cash.a-green{background:#D5F5E3} .stat.a-yellow,.codechip.cash.a-yellow{background:#FFF3B8} .stat.a-red,.codechip.cash.a-red{background:#FFD9D6}
+.also{background:#fff;border:2.5px solid var(--ink);border-radius:10px;padding:8px 12px;width:100%;font-size:15px}
+.also ul{margin-top:4px}
+.chip.warnchip{background:#FFF3B8}
+.alarm{background:#FFD9D6;border:3px solid var(--ink);border-radius:10px;padding:8px 12px;font-weight:700;width:100%}
+.bigstamp.m{color:#B98600;border-color:#B98600}
+.meter.s1 i{background:var(--yellow)} .meter.s2 i{background:var(--orange)} .meter.s3 i{background:var(--red)}
+.bub b+b{margin-top:6px;font-weight:400;font-style:italic}
+.lostline{font-size:14px;background:#F3F6FA;border:2px solid var(--ink);border-radius:8px;padding:6px 9px}
+.lostline.bad{background:#FFD9D6}
+.swbox{border:2.5px solid var(--ink);border-radius:10px;padding:8px 10px;background:#E3ECFF;font-size:14px;display:grid;gap:4px}
+.swbox .tbl{font-size:14px} .swbox .tbl th,.swbox .tbl td{padding:4px 6px;white-space:normal}
+.receipt tr.info td{border-bottom:0;font-size:13.5px}
+.voice .pm{gap:5px} .voice .pm div{grid-template-columns:20px 1fr;gap:6px} .voice .pm i{width:20px;height:20px;border-width:2px}
+details.tipd>summary{cursor:pointer;font-size:13.5px;font-weight:700}
+details.todo>summary{cursor:pointer}
+.line .cost{margin:0}
+/* Gleich grosse Boxen: Inhalte benachbarter Boxen stehen zeilenweise auf gleicher Höhe */
+.strats>.strat{grid-row:span 5;grid-template-rows:subgrid;row-gap:10px}
+.rcards>.rcard{grid-row:span 5;grid-template-rows:subgrid;row-gap:6px}
+.rcard .act{display:grid;gap:6px;align-content:start}
+.lines{align-items:stretch} .line{align-content:start}
+.lines>.line.res{grid-row:span 5;grid-template-rows:subgrid;row-gap:12px}
+.line .xtra{display:grid;gap:12px;align-content:start}
+.line.res>details{align-self:start}
+.reveal>.rev{grid-row:span 4;grid-template-rows:subgrid;row-gap:10px}
+</style>
+<div id="app"></div>
+<script>
+/* ===== Simulation: Tulip Bikes CODP (v5: Szenarien, Figuren-Regeln, Kasse) ===== */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+/* Gleichmässig gestreute Folge: wie Zufall, aber ohne lange Glücks- oder Pechsträhnen */
+const QA=[.6180339887,.7548776662,.5698402910,.4142135624,.7320508076];
+function quasi(r){const u=QA.map(()=>r());let n=0;return function(){const j=n%5,k=(n-j)/5;n++;const x=u[j]+k*QA[j];return x-Math.floor(x)}}
+
+const CFG={
+  rounds:12, dpr:7, asm:2, ship:3, cap:{3:80,2:58}, storage:{3:220,2:150},
+  windows:[1,4,7,10], changeCost:5000, hold:.08, cancelCost:200, batchBonus:100, leave:.7, noise:.1, convMin:.1,
+  fixed:{3:27000,2:18500}, startCash:30000, writeoff:.12,
+  comps:['Rahmen','Schaltgruppe','Laufräder'],
+  suppliers:['Rohr & Rahmen AG','Zahnrad & Söhne','Rundlauf GmbH'],
+  lines:{
+    entry:{id:'entry',name:'Basic',pkg:'Basic',lt:[2,7,1],cost:[400,300,300],base:40,fitFin:1,fitC:[1,1,1],patience:10,margin:400,free:3.5,slope:.2,q0:5},
+    mid:{id:'mid',name:'Performance',pkg:'Performance',lt:[5,3,7],cost:[440,345,345],base:18,fitFin:.55,fitC:[.9,1,1],patience:12,margin:600,free:5.5,slope:.06,q0:5},
+    prem:{id:'prem',name:'Custom',pkg:'Custom',lt:[28,21,21],cost:[540,375,405],base:6,fitFin:.1,fitC:[.5,.85,.85],patience:40,margin:2400,free:28,slope:.04,q0:22}
+  }
+};
+const CARD_COST={shift:5000,turbo:2000,prio:0,pre:0,express:4000,hoard:2000,call:0,ret:0,honest:0,stop:0,flash:3000,deal:3000};
+const RULES0={slopeMult:1,premFree:0,marginAdd:0,cancelMult:1,premCancel:0,atoFit:0,leave:0,capMult:1,changeCap:1,holdMult:1,storageMult:1,batchMult:1,changeMult:1,cardMult:{},cardAdd:0,hoardMult:1,minSafety:0,maxStep:9,ltAdd:0,demBoost:1,foresight:0,queueFee:0,fixedAdd:0};
+function mergeRules(list){const r=JSON.parse(JSON.stringify(RULES0));for(const x of list||[]){for(const k in x){if(k==='cardMult')Object.assign(r.cardMult,x.cardMult);else r[k]=x[k]}}return r}
+
+/* ---------- Szenario ---------- */
+const DEM_TYPES=['hype','hype','trend','flash','slump','bulk'];
+const SUP_TYPES=['outLong','outLong','outShort','delay','false','badBatch'];
+const MIN_TYPES=['flu','water','fair','strike'];
+const SUP_DUR={outLong:4,outShort:2,delay:3,false:0,badBatch:0};
+const BULK_N={entry:40,mid:25,prem:8};
+function makeScenario(seed,withMid){
+  const r=mulberry32((seed*9973+77)>>>0),pick=a=>a[Math.floor(r()*a.length)];
+  const lines=withMid?['entry','mid','prem']:['entry','prem'];
+  const dem={type:pick(DEM_TYPES),line:pick(lines),start:pick([3,4,5]),sev:r()<.5?1:0};
+  const sup={type:pick(SUP_TYPES),comp:pick([0,1,2]),warn:pick([6,7,8])};
+  sup.start=sup.warn+1;sup.dur=SUP_DUR[sup.type];sup.end=Math.min(CFG.rounds,sup.start+sup.dur-1);
+  const busy=[dem.start-1,dem.start,sup.warn,sup.start];
+  const free=[2,3,4,5,6,7,8,9,10,11].filter(w=>!busy.includes(w));
+  const minor=[];const t1=pick(MIN_TYPES),w1=pick(free);minor.push({type:t1,week:w1});
+  if(r()<.6){const f2=free.filter(w=>Math.abs(w-w1)>=3);if(f2.length)minor.push({type:pick(MIN_TYPES.filter(t=>t!==t1)),week:pick(f2)})}
+  return {seed,dem,sup,minor};
+}
+const CALM={seed:0,dem:{type:'none',line:'x',start:99,sev:0},sup:{type:'false',comp:1,warn:99,start:99,dur:0,end:99},minor:[]};
+const HYPE_PEAK={entry:[1.8,2.1],mid:[2.4,3.0],prem:[2.0,2.6]},FLASH_PEAK={entry:1.8,mid:2.4,prem:2.2};
+function demMult(sc,id,rd){
+  let m=1;const d=sc.dem,k=rd-d.start;
+  if(d.line===id){
+    if(d.type==='hype'){const p=HYPE_PEAK[id][d.sev],pr=[1,.9,.5,.15][k];if(k===-1)m=1+(p-1)*.12;else if(pr!=null)m=1+(p-1)*pr}
+    else if(d.type==='flash'){const p=FLASH_PEAK[id];if(k===-1)m=1+(p-1)*.12;else if(k===0)m=p;else if(k===1)m=.8}
+    else if(d.type==='trend'){const p=[1.4,1.6][d.sev];if(k===-1)m=1.05;else if(k>=0)m=1+(p-1)*(k<3?[.3,.6,.9][k]:1)}
+    else if(d.type==='slump'){const p=[.65,.5][d.sev];if(k===-1)m=.92;else if(k>=0&&k<3)m=p;else if(k===3)m=.85}
+    else if(d.type==='bulk'){if(k===0)m=1+BULK_N[id]/CFG.lines[id].base}
+  }
+  for(const mi of sc.minor)if(mi.type==='fair'&&mi.week===rd)m*=1.25;
+  return m;
+}
+const minorOn=(sc,type,rd,len)=>sc.minor.some(m=>m.type===type&&rd>=m.week&&rd<m.week+len);
+const supOn=(sc,rd)=>sc.sup.dur>0&&rd>=sc.sup.start&&rd<=sc.sup.end;
+
+function bikeCost(c){return c.cost[0]+c.cost[1]+c.cost[2]}
+function etaFor(g,c,k,d){
+  const s=g.sc.sup,sd=(s.start-1)*7,ed=sd+s.dur*7,out=s.type==='outLong'||s.type==='outShort';
+  let b=d,lt=Math.max(1,c.lt[k]+g.rules.ltAdd);
+  if(k===s.comp&&d>=sd&&d<ed){if(out)b=ed;else if(s.type==='delay')lt*=2}
+  return b+Math.max(1,Math.ceil(lt*(g.mod.ltMult||1)));
+}
+function sumQ(a,f){let s=0;for(const x of a)if(!f||f(x))s+=x.q;return s}
+
+function newRoundStats(g){
+  g.rs={days:0,used:0,capTotal:0,full:false,extra:0,changed:0,d0:g.day,lines:{}};
+  for(const id of g.ids)g.rs.lines[id]={placed:0,delivered:0,sumDel:0,cancelled:0,special:0,fromFin:0,capSum:0,capFinSum:0,miss:[0,0,0],held:0,walk:0,nofit:0,margin:0,qN:0,qS:0,qF:0};
+}
+
+/* opts: {withMid, sc, rules} */
+function newGame(opts){
+  const withMid=!!opts.withMid,ids=withMid?['entry','mid','prem']:['entry','prem'],n=ids.length;
+  const g={day:0,round:0,ids,lines:{},capAcc:0,cap:CFG.cap[n],history:[],log:[],mod:{},withMid,
+    sc:opts.sc||CALM,rules:opts.rules||mergeRules([]),cash:CFG.startCash,bust:false,opts};
+  const sd=((opts.seed||0)*131)>>>0;
+  ids.forEach((id,i)=>{
+    const c=CFG.lines[id];
+    g.lines[id]={id,c,strat:'ATO',safety:1,since:0,quote:c.q0,
+      stock:c.fitC.map(f=>Math.round(c.base*f)),fin:0,
+      pipe:[],finPipe:[],orders:[],inflight:[],acc:0,forecast:c.base,
+      rd:mulberry32(100+i*7+sd),rf:quasi(mulberry32(900+i*13+sd))};
+  });
+  const sc=g.sc;g.sc=CALM;
+  newRoundStats(g);
+  g.day=-35;for(let i=0;i<35;i++)stepDay(g);
+  g.rs.d0=g.day-7;for(const id of ids){const q=quoteOf(g,g.lines[id],0,false);if(q!=null)g.lines[id].quote=q}
+  g.sc=sc;g.day=0;g.round=1;newRoundStats(g);
+  return g;
+}
+
+function storageCap(g){return CFG.storage[g.ids.length]*g.rules.storageMult*(minorOn(g.sc,'water',g.round,3)?.6:1)}
+function places(g){
+  let p=0;
+  for(const id of g.ids){const l=g.lines[id];
+    p+=l.fin+sumQ(l.finPipe)+l.inflight.filter(f=>f.wip>g.day).length;
+    p+=(l.stock[0]+l.stock[1]+l.stock[2]+sumQ(l.pipe))/3;}
+  return p;
+}
+function convOf(g,l){
+  const c=l.c;if(g.mod.honest)return 1;
+  const free=c.free+(l.id==='prem'?g.rules.premFree:0),sl=c.slope*(l.id==='prem'?1:g.rules.slopeMult);
+  return clamp(1-Math.max(0,l.quote-free)*sl,CFG.convMin,1);
+}
+function fitCOf(g,l,k){return l.strat==='ATO'?Math.min(1,l.c.fitC[k]+g.rules.atoFit):l.c.fitC[k]}
+function finTarget(l){return Math.ceil((l.forecast/7)*(CFG.asm+7*l.safety))}
+function compShare(g,l,k){const c=l.c;return l.strat==='ATO'?fitCOf(g,l,k):c.fitFin+(1-c.fitFin)*c.fitC[k]}
+function compSafety(g,l,k){return Math.ceil(compShare(g,l,k)*(l.forecast/7)*7*(l.strat==='ATO'?l.safety:1))}
+function rampOf(g,l){
+  if(l.strat==='MTS'){const t=finTarget(l);return t>0?Math.min(1,l.fin/t):1}
+  if(l.strat==='ATO'){if(l.safety<=0)return 1;let m=1;for(let k=0;k<3;k++){const t=compSafety(g,l,k);if(t>0)m=Math.min(m,l.stock[k]/t)}return Math.min(1,m)}
+  return 1;
+}
+function stockCostEst(g,l,strat,safety){
+  if(strat==='MTO'||safety<=0)return 0;const c=l.c;let v=0;
+  if(strat==='MTS')v=bikeCost(c);else for(let k=0;k<3;k++)v+=Math.min(1,c.fitC[k]+g.rules.atoFit)*c.cost[k];
+  return v*l.forecast*safety*CFG.hold*g.rules.holdMult;
+}
+function stockValue(l){const c=l.c;return l.stock[0]*c.cost[0]+l.stock[1]*c.cost[1]+l.stock[2]*c.cost[2]+l.fin*bikeCost(c)}
+
+function supplyStart(g){
+  const s=g.sc.sup,sd=(s.start-1)*7,ed=sd+s.dur*7;
+  for(const id of g.ids){const l=g.lines[id];
+    if(s.type==='outLong'||s.type==='outShort'){
+      for(const p of l.pipe)if(p.c===s.comp&&p.day>sd&&p.day<ed)p.day=ed;
+      for(const o of l.orders)if(o.comps[s.comp]>sd&&o.comps[s.comp]<ed)o.comps[s.comp]=ed;
+    }else if(s.type==='badBatch'){const lost=Math.floor(l.stock[s.comp]*.6);l.stock[s.comp]-=lost;g.rs.lines[id].scrap=(g.rs.lines[id].scrap||0)+lost}
+  }
+}
+
+function newOrder(g,l,d){
+  const c=l.c,s=g.rs.lines[l.id],r=[l.rf(),l.rf(),l.rf(),l.rf(),l.rf()];
+  const deal=g.mod.fit===l.id;
+  if(l.strat==='MTS'&&!deal&&r[0]>=c.fitFin&&r[4]<(g.rules.leave||CFG.leave)){s.nofit++;return}
+  s.placed++;s.margin+=c.margin+g.rules.marginAdd;
+  if(l.fin>0&&(deal||r[0]<c.fitFin)){l.fin--;s.fromFin++;s.margin+=CFG.batchBonus*g.rules.batchMult;l.inflight.push({t0:d,done:d+g.shipDays,wip:d,fs:1});return}
+  let pat=Math.max(c.patience,l.quote*1.3+2)+(g.mod.pat||0);
+  if(g.sc.dem.type==='bulk'&&g.sc.dem.line===l.id&&g.round===g.sc.dem.start)pat=Math.max(pat,21);
+  const o={t0:d,comps:[d,d,d],pat};let sp=false;
+  for(let k=0;k<3;k++){
+    const fits=deal||r[k+1]<fitCOf(g,l,k);
+    if(fits&&l.stock[k]>0){l.stock[k]--}
+    else{if(fits)s.miss[k]++;o.comps[k]=etaFor(g,c,k,d);sp=true}
+  }
+  if(sp)s.special++;
+  l.orders.push(o);
+}
+
+function replenish(g,l,d,free){
+  if(l.strat==='MTO')return free;
+  const c=l.c,daily=l.forecast/7;
+  for(let k=0;k<3;k++){
+    const share=compShare(g,l,k),sw=l.strat==='ATO'?l.safety:1,lt=Math.max(1,c.lt[k]+g.rules.ltAdd);
+    const S=Math.ceil(share*daily*(lt+7*sw));
+    const ip=l.stock[k]+sumQ(l.pipe,p=>p.c===k);
+    let q=S-ip;if(q<=0)continue;
+    q=Math.min(q,Math.max(0,free));
+    if(q<=0){g.rs.full=true;continue}
+    free-=q;l.pipe.push({day:etaFor(g,c,k,d),c:k,q});
+  }
+  return free;
+}
+
+/* Erstausstattung beim CODP-Wechsel: Teile für den neuen Puffer kommen mit halber Lieferzeit (in den Wechselkosten enthalten) */
+function firstStock(g,l){
+  if(l.strat==='MTO')return;
+  const c=l.c,daily=l.forecast/7,d=g.day;let free=Math.floor((storageCap(g)-places(g))*3);
+  const extra=l.strat==='MTS'?Math.max(0,finTarget(l)-l.fin-sumQ(l.finPipe)):0;
+  for(let k=0;k<3;k++){
+    const share=compShare(g,l,k),sw=l.strat==='ATO'?l.safety:1,lt=Math.max(1,c.lt[k]+g.rules.ltAdd);
+    let q=Math.ceil(share*daily*(lt+7*sw))+extra-l.stock[k]-sumQ(l.pipe,p=>p.c===k);
+    q=Math.min(q,Math.max(0,free));if(q<=0)continue;
+    free-=q;g.mod.ltMult=.5;const eta=etaFor(g,c,k,d);delete g.mod.ltMult;
+    l.pipe.push({day:eta,c:k,q});
+  }
+}
+function capitalOf(g,l){
+  const c=l.c,b=bikeCost(c);let v=0;
+  for(let k=0;k<3;k++)v+=l.stock[k]*c.cost[k];
+  const f=(l.fin+sumQ(l.finPipe)+l.inflight.filter(x=>x.wip>g.day).length)*b;
+  return [v+f,f];
+}
+
+function stepDay(g){
+  const d=g.day,rs=g.rs,Ls=g.ids.map(i=>g.lines[i]),mod=g.mod,sc=g.sc,R=g.rules;
+  if(sc.sup.start<50&&d===(sc.sup.start-1)*7)supplyStart(g);
+  g.shipDays=Math.max(1,CFG.ship+(minorOn(sc,'strike',g.round,1)?4:0)-(mod.turbo?1:0));
+  const asm=mod.turbo?1:CFG.asm;
+  for(const l of Ls){
+    l.pipe=l.pipe.filter(p=>{if(p.day<=d){l.stock[p.c]+=p.q;return false}return true});
+    l.finPipe=l.finPipe.filter(p=>{if(p.day<=d){l.fin+=p.q;return false}return true});
+  }
+  for(const l of Ls){
+    let m=demMult(sc,l.id,g.round);if(m>1&&sc.dem.line===l.id)m=1+(m-1)*R.demBoost;
+    if(!l.nz||((d%7)+7)%7===0){const z=[];let zs=0;for(let i=0;i<7;i++){z.push(l.rd());zs+=z[i]}l.nz=z.map(x=>1+2*CFG.noise*(x-zs/7))}
+    const raw=l.c.base*m/7*l.nz[((d%7)+7)%7];
+    const dm=mod.dem&&mod.dem[l.id]!=null?mod.dem[l.id]:1,cv=convOf(g,l);
+    l.acc+=raw*dm*cv;rs.lines[l.id].walk+=raw*dm*(1-cv);if(dm<1)rs.lines[l.id].held+=raw*(1-dm);
+    const n=Math.floor(l.acc+1e-9);l.acc-=n;
+    for(let i=0;i<n;i++)newOrder(g,l,d);
+  }
+  for(const l of Ls){
+    l.orders=l.orders.filter(o=>{if(d-o.t0>o.pat){rs.lines[l.id].cancelled++;rs.lines[l.id].margin-=l.c.margin+R.marginAdd;return false}return true});
+  }
+  const capDay=g.cap/7*(mod.capMult||1)*R.capMult*(minorOn(sc,'flu',g.round,2)?.65:1)*(rs.changed>0?R.changeCap:1);
+  g.capAcc+=capDay;let cap=Math.floor(g.capAcc);g.capAcc-=cap;rs.capTotal+=cap;let used=0;
+  const ready=[];
+  for(const l of Ls)for(const o of l.orders)if(o.comps[0]<=d&&o.comps[1]<=d&&o.comps[2]<=d)ready.push([l,o]);
+  ready.sort((a,b)=>((b[0].id===mod.prio)-(a[0].id===mod.prio))||(a[1].t0-b[1].t0));
+  for(const [l,o] of ready){
+    if(cap<=0)break;cap--;used++;
+    l.orders.splice(l.orders.indexOf(o),1);
+    l.inflight.push({t0:o.t0,done:d+asm+g.shipDays,wip:d+asm});
+  }
+  let prog=true;
+  while(cap>0&&prog){prog=false;
+    for(const l of Ls){
+      if(cap<=0)break;
+      const tgt=l.strat==='MTS'?finTarget(l):(mod.pre===l.id?Math.ceil(l.c.fitFin*l.forecast):0);
+      if(!tgt)continue;
+      const ip=l.fin+sumQ(l.finPipe);
+      if(ip<tgt&&l.stock[0]>=1&&l.stock[1]>=1&&l.stock[2]>=1){
+        for(let k=0;k<3;k++)l.stock[k]--;
+        l.finPipe.push({day:d+asm,q:1});cap--;used++;prog=true;
+      }
+    }
+  }
+  rs.used+=used;
+  let free=Math.floor((storageCap(g)-places(g))*3);
+  for(const l of Ls)free=replenish(g,l,d,free);
+  for(const l of Ls){
+    l.inflight=l.inflight.filter(f=>{if(f.done<=d){const s=rs.lines[l.id];s.delivered++;s.sumDel+=f.done-f.t0;if(f.t0>=rs.d0){if(f.fs)s.qF++;else{s.qN++;s.qS+=f.done-f.t0}}return false}return true});
+    const cv=capitalOf(g,l);rs.lines[l.id].capSum+=cv[0];rs.lines[l.id].capFinSum+=cv[1];
+  }
+  rs.days++;g.day++;
+}
+
+/* Angezeigte Lieferzeit: so lange brauchen die Bestellungen dieser Woche voraussichtlich. Neue Interessenten sehen sie nächste Woche. */
+function quoteOf(g,l,ready,smooth){
+  const s=g.rs.lines[l.id],d0=g.rs.d0,d=g.day;let n=s.qN,sum=s.qS,nf=s.qF;
+  for(const f of l.inflight)if(f.t0>=d0){if(f.fs)nf++;else{n++;sum+=f.done-f.t0}}
+  const wait=(ready||0)/Math.max(1,g.cap/7*g.rules.capMult);
+  for(const o of l.orders)if(o.t0>=d0){n++;sum+=Math.max(d,o.comps[0],o.comps[1],o.comps[2])+wait+CFG.asm+CFG.ship-o.t0}
+  const ship=g.shipDays||CFG.ship;
+  /* Steht ein Fertigrad im Lager, sehen passende Kunden nur die Versandzeit */
+  if(l.strat==='MTS'&&l.fin>0){const p=l.c.fitFin;return p*ship+(1-p)*(n?sum/n:ship)}
+  if(!(n+nf))return null;
+  const q=(sum+nf*ship)/(n+nf),w=l.since===g.round||smooth===false?1:(n+nf)/(n+nf+6);
+  return w*q+(1-w)*l.quote;
+}
+const CUSTOM={MTS:20,ATO:60,MTO:95};
+function cardCost(g,id){return Math.round((CARD_COST[id]||0)*(g.rules.cardMult[id]!=null?g.rules.cardMult[id]:1))+((CARD_COST[id]||0)>0?g.rules.cardAdd:0)}
+
+function applyCard(g,p){
+  const m=g.mod;let cost=cardCost(g,p.id);
+  if(p.id==='shift')m.capMult=1.35;
+  else if(p.id==='turbo')m.turbo=1;
+  else if(p.id==='prio')m.prio=p.line;
+  else if(p.id==='pre')m.pre=p.line;
+  else if(p.id==='express')m.ltMult=.5;
+  else if(p.id==='hoard'){const k=p.part==null?1:p.part;for(const id of g.ids){const l=g.lines[id],q=Math.ceil(l.c.fitC[k]*l.forecast*2*g.rules.hoardMult);l.pipe.push({day:etaFor(g,l.c,k,g.day),c:k,q})}}
+  else if(p.id==='ret'){const l=g.lines[p.line];let v=0;for(let k=0;k<3;k++){const r=Math.floor(l.stock[k]/2);l.stock[k]-=r;v+=r*l.c.cost[k]}cost+=Math.round(v*.1*(g.rules.cardMult.ret!=null?g.rules.cardMult.ret:1));p.value=v}
+  else if(p.id==='honest'){m.pat=7;m.honest=1;for(const id of g.ids)for(const o of g.lines[id].orders)o.pat+=7}
+  else if(p.id==='stop')m.dem={[p.line]:.3};
+  else if(p.id==='flash')m.dem={[p.line]:1.5};
+  else if(p.id==='deal')m.fit=p.line;
+  p.cost=cost;g.rs.extra+=cost;
+}
+
+function summarize(g){
+  const d=g.day,rs=g.rs,R=g.rules,n=g.ids.length,out={round:g.round,lines:{},util:rs.capTotal?rs.used/rs.capTotal:0,full:rs.full,extra:rs.extra,changed:rs.changed};
+  let delN=0,delS=0,placed=0,canc=0,spec=0,cap=0,customW=0,ready=0,partsW=0,missed=0,margin=0,hold=0,cancelCost=0,woff=0,npSpec=0,npPlaced=0,lostMargin=0,walkT=0,nofitT=0;
+  for(const id of g.ids){
+    const l=g.lines[id],s=rs.lines[id],c=l.c;
+    const rdy=l.orders.filter(o=>o.comps[0]<=d&&o.comps[1]<=d&&o.comps[2]<=d).length;
+    const dailyDem=Math.max(.05,s.placed/7);
+    const L={strat:l.strat,safety:l.safety,since:l.since,placed:s.placed,delivered:s.delivered,
+      avgDel:s.delivered?s.sumDel/s.delivered:null,cancelled:s.cancelled,special:s.special,held:Math.round(s.held),
+      walk:Math.round(s.walk),nofit:s.nofit,margin:s.margin,quote:l.quote,scrap:s.scrap||0,
+      capital:s.capSum/Math.max(1,rs.days),capFin:s.capFinSum/Math.max(1,rs.days),open:l.orders.length,ready:rdy,parts:l.orders.length-rdy,
+      oldest:l.orders.reduce((m,o)=>Math.max(m,d-o.t0),0),
+      stock:l.stock.slice(),fin:l.fin,miss:s.miss.slice(),fromFin:s.fromFin,ramp:rampOf(g,l),
+      cover:l.stock.map((x,k)=>x/(dailyDem*Math.max(.05,c.fitC[k]))),forecast:l.forecast};
+    L.hold=L.capital*CFG.hold*R.holdMult;
+    const excess=Math.max(0,l.fin-Math.max(4,1.5*s.fromFin));
+    L.woff=excess*bikeCost(c)*CFG.writeoff;L.excess=Math.round(excess);
+    L.cancelCost=L.cancelled*(id==='prem'&&R.premCancel?R.premCancel:CFG.cancelCost*R.cancelMult);
+    L.profit=L.margin-L.hold-L.woff-L.cancelCost;
+    L.lostN=L.walk+L.nofit+L.cancelled;L.lostMargin=L.lostN*(c.margin+R.marginAdd);
+    L.sw=l.sw&&g.round-l.sw.round<3?l.sw:null;
+    lostMargin+=L.lostMargin;walkT+=L.walk;nofitT+=L.nofit;
+    out.lines[id]=L;
+    delN+=s.delivered;delS+=s.sumDel;placed+=s.placed;canc+=s.cancelled;spec+=s.special;cap+=L.capital;missed+=L.walk+L.nofit;
+    margin+=L.margin;hold+=L.hold;woff+=L.woff;cancelCost+=L.cancelCost;
+    customW+=CUSTOM[l.strat]*s.placed;ready+=rdy;partsW+=L.parts;
+    if(id!=='prem'){npSpec+=s.special;npPlaced+=s.placed}
+  }
+  if(R.queueFee&&ready>10){rs.extra+=R.queueFee;out.extra=rs.extra;out.queueFee=R.queueFee}
+  out.lostN=missed+canc;out.lostMargin=lostMargin;out.walk=walkT;out.nofit=nofitT;
+  out.delAvg=delN?delS/delN:null;out.capital=cap;out.lost=canc;out.placed=placed;out.places=places(g);out.storage=storageCap(g);
+  out.missed=missed;out.margin=margin;out.hold=hold;out.woff=woff;out.cancelCost=cancelCost;out.fixed=CFG.fixed[n]+R.fixedAdd;
+  out.profit=margin-hold-woff-cancelCost-rs.extra-out.fixed;
+  out.ready=ready;out.specShare=npPlaced?npSpec/npPlaced:0;out.mts=g.ids.filter(i=>g.lines[i].strat==='MTS').length;
+  out.delivered=delN;
+  return out;
+}
+
+/* decisions: {line:{strat,safety}}, play: {id,line?,part?,by} oder null */
+function playRound(g,decisions,play){
+  g.mod={};const rs=g.rs,R=g.rules,open=CFG.windows.includes(g.round);
+  for(const id of g.ids){const l=g.lines[id],dec=decisions[id];if(!dec)continue;
+    let sw=false;
+    if(open&&dec.strat!==l.strat){if(g.round>1){rs.extra+=CFG.changeCost*R.changeMult;rs.changed++;const pv=g.history[g.history.length-1].lines[id];l.sw={round:g.round,from:l.strat,del:l.quote,lost:pv.lostN,profit:pv.profit}}l.strat=dec.strat;l.since=g.round;sw=true}
+    let s=dec.safety;
+    if(g.round>1)s=clamp(s,l.safety-R.maxStep,l.safety+R.maxStep);
+    if(l.strat!=='MTO')s=Math.max(s,R.minSafety);
+    l.safety=clamp(s,0,4);
+    if(sw)firstStock(g,l);}
+  const p=play?{id:play.id,line:play.line,part:play.part,by:play.by}:null;
+  if(p)applyCard(g,p);
+  g.log.push({dec:JSON.parse(JSON.stringify(decisions)),play:p?{id:p.id,line:p.line,part:p.part,by:p.by}:null});
+  for(let i=0;i<CFG.dpr;i++)stepDay(g);
+  const sum=summarize(g);sum.card=p;
+  g.cash+=sum.profit;sum.cash=g.cash;g.history.push(sum);
+  for(const id of g.ids){const l=g.lines[id],L=sum.lines[id];
+    l.forecast=Math.max(1,.6*(L.placed+L.walk+L.nofit)+.4*l.forecast);
+    if(R.foresight){const m=demMult(g.sc,id,g.round+1);l.forecast=Math.max(l.forecast,l.c.base*m*.9)}
+    const q=quoteOf(g,l,sum.ready);l.quote=q!=null?q:L.avgDel!=null?L.avgDel:Math.max(l.quote,L.oldest+5);L.quoteNext=l.quote}
+  if(g.cash<0){g.bust=true;sum.bust=true}
+  g.round++;newRoundStats(g);g.mod={};
+  return sum;
+}
+
+function runFixed(opts,map,cards){
+  const g=newGame(opts);
+  for(let r=1;r<=CFG.rounds&&!g.bust;r++){const dec={};for(const id of g.ids){const m=typeof map==='function'?map(r)[id]:map[id];dec[id]={strat:m[0],safety:m[1]}}playRound(g,dec,cards&&cards[r]||null)}
+  return g;
+}
+const totalProfit=g=>g.history.reduce((a,h)=>a+h.profit,0);
+function replay(opts,log,over){
+  const g=newGame(opts);
+  for(const step of log){
+    if(g.round>CFG.rounds)break;
+    const dec=JSON.parse(JSON.stringify(step.dec));
+    if(over)dec[over.line]={strat:over.strat,safety:over.safety};
+    playRound(g,dec,step.play);
+  }
+  return g;
+}
+/* Tildas Ziel: beste von 60 (bzw. 20) festen Einstellungen ohne Karten, plus Aufschlag */
+const GOAL_ADD=2000;
+function refBest(opts){
+  const E=[['MTS',0],['MTS',1],['MTS',2],['MTS',3]],M=[['ATO',0],['ATO',1],['ATO',2]],P=[['MTO',0],['ATO',0],['ATO',1],['ATO',2],['ATO',3]];
+  let best=-1e9,bm=null;
+  for(const e of E)for(const m of (opts.withMid?M:[null]))for(const p of P){
+    const map={entry:e,prem:p};if(m)map.mid=m;
+    const v=totalProfit(runFixed(opts,map));if(v>best){best=v;bm=map}}
+  return {best,map:bm};
+}
+function tildaGoal(opts){const r=refBest(opts),add=GOAL_ADD;return {goal:Math.max(15000,Math.floor((r.best+add)/1000)*1000),ref:r.best,map:r.map}}
+
+/* ===== Inhalte: Rollen, Figuren mit Regeln, Karten, Ereignis-Vorrat ===== */
+const ROLE={
+  sales:{n:'Sales',wants:'Will Auswahl und schnelle Lieferung.'},
+  ops:{n:'Operations',wants:'Will eine ruhige, volle Montage.'},
+  buy:{n:'Einkauf/SCM',wants:'Will wenig Kapital und wenig Chaos.'}
+};
+const ROLES=['sales','ops','buy'];
+const nonPrem=h=>Object.keys(h.lines).filter(i=>i!=='prem');
+const nonEntry=h=>Object.keys(h.lines).filter(i=>i!=='entry');
+const NL=h=>Object.keys(h.lines).length;
+const LOSTN=(n,x)=>n===3?x:Math.max(2,Math.round(x*.7));
+const modeOf=code=>code<5500; /* Code unter 5500: drei Linien, sonst zwei */
+
+/* Jede Figur: geheimes Ziel (ok pro Woche, need Wochen), Stärke und Schwäche als echte Regel (rules).
+   gauge(h): wie nah am Wochenziel (1 = genau erfüllt). why(h): was gefehlt hat. yes(h)/no: Sprüche pro Stufe. */
+const lostAll=h=>h.missed+h.lost;
+const GL=(v,T)=>v==null?0:v<=0?2:Math.min(2,T/v);
+const GN=(v,N)=>(N+1)/(v+1);
+const GH=(v,T)=>v/T;
+const lostWhy=(h,N)=>`Tulip hat ${lostAll(h)} Kunden verloren. Mehr als ${N} wollte ich nicht.`;
+const fewLost=n=>n===0?'Kein einziger Kunde verloren':n===1?'Nur ein Kunde verloren':`Nur ${n} Kunden verloren`;
+const CHARS={
+  sales:[
+    {id:'lena',name:'Lena Vogt',age:29,title:'Die Hype-Queen',
+     bio:'HSG-Alumna mit 40\'000 Followern. Filmt jedes neue Rad vor der Stiftsbibliothek und verspricht allen: «Morgen ist es da!»',
+     goal:n=>`In mindestens 8 von 12 Wochen liefert Basic im Schnitt in unter 4,5 Tagen${n===3?' und Performance in unter 6,5 Tagen':''}.`,need:8,
+     ok:h=>h.lines.entry.avgDel!=null&&h.lines.entry.avgDel<4.5&&(!h.lines.mid||(h.lines.mid.avgDel!=null&&h.lines.mid.avgDel<6.5)),
+     gauge:h=>Math.min(GL(h.lines.entry.avgDel,4.5),h.lines.mid?GL(h.lines.mid.avgDel,6.5):9),
+     why:h=>{const e=h.lines.entry.avgDel,m=h.lines.mid?h.lines.mid.avgDel:0;
+       if(e==null)return 'Basic hat diese Woche kein einziges Rad geliefert.';
+       if(e>=4.5)return `Basic brauchte ${f1(e)} Tage. Ich wollte unter 4,5.`;
+       if(m==null)return 'Performance hat diese Woche kein einziges Rad geliefert.';
+       return `Performance brauchte ${f1(m)} Tage. Ich wollte unter 6,5.`},
+     yes:h=>{const e=f1(h.lines.entry.avgDel);return [`Basic in ${e} Tagen beim Kunden. Bestellt, verschickt, gepostet!`,`${e} Tage bei Basic. Meine Kommentare sind voller Herzchen.`,`Basic in ${e} Tagen. Schneller als mein Aperol im [ad]hoc.`]},
+     no:[['Fast. Aber «fast» kann ich nicht posten.','Knapp daneben. Meine Follower merken das.','Ein Hauch zu langsam für eine gute Story.'],
+         ['Die Leute warten! Wisst ihr, was das in den Kommentaren gibt?','Mein Postfach füllt sich. Und nicht mit Herzchen.','So wird das nichts mit «Morgen ist es da!».'],
+         ['Mein Postfach brennt. Ich gehe heute nicht mehr online.','Das gibt einen Shitstorm bis nach Rorschach.','So langsam, dass ich das Video löschen muss.']],
+     rules:{demBoost:1.2,slopeMult:1.3},
+     plus:'Steigt die Nachfrage einer Linie, holt Lena 20 % mehr Bestellungen heraus.',
+     minus:'Ihre Follower sind ungeduldig: Lange Lieferzeit kostet bei Basic und Performance 30 % mehr Kunden.',
+     quote:'Wer wartet, kauft woanders!',hand:['flash','deal','stop'],
+     look:{skin:0,hair:'long',hc:'#F7C948',shirt:'#FF7EB6',extra:'earrings'}},
+    {id:'marco',name:'Marco Bernasconi',age:52,title:'Stammkunden-Marco',
+     bio:'Tessiner aus Lugano. Kennt jeden Custom-Kunden beim Vornamen, redet mit den Händen und trinkt nach elf Uhr keinen Cappuccino mehr.',
+     goal:n=>`In mindestens 6 von 12 Wochen liefert Custom im Schnitt in unter 26 Tagen, und Tulip verliert höchstens ${LOSTN(n,5)} Kunden.`,need:6,
+     ok:h=>h.lines.prem.avgDel!=null&&h.lines.prem.avgDel<26&&h.missed+h.lost<=LOSTN(NL(h),5),
+     gauge:h=>Math.min(GL(h.lines.prem.avgDel,26),GN(lostAll(h),LOSTN(NL(h),5))),
+     why:h=>{const p=h.lines.prem.avgDel;
+       if(p==null)return 'Custom hat diese Woche kein einziges Rad geliefert.';
+       if(p>=26)return `Custom brauchte ${f1(p)} Tage. Ich wollte unter 26.`;
+       return lostWhy(h,LOSTN(NL(h),5))},
+     yes:h=>{const p=f1(h.lines.prem.avgDel);return [`Custom in ${p} Tagen beim Kunden. Herr Meier lässt grüssen.`,`${p} Tage für ein Custom-Rad. Benissimo!`,`Custom in ${p} Tagen. Darauf einen Espresso. Einen richtigen.`]},
+     no:[['Quasi perfetto. Aber eben nur quasi.','Fast. Herr Meier hebt nur eine Augenbraue.','Knapp daneben. Ich rufe trotzdem alle an.'],
+         ['Mamma mia. Herr Meier wartet schon wieder.','Das ist peinlich. Ich muss wieder Merlot verschicken.','Meine Stammkunden fragen nach. Höflich. Noch.'],
+         ['Herr Meier wartet seit Dienstag. DIENSTAG!','Ich gehe nicht mehr ans Telefon. Es sind nur noch Stammkunden dran.','So verliere ich Kunden, die ich seit zwanzig Jahren kenne.']],
+     rules:{premFree:6,premCancel:600},
+     plus:'Custom-Kunden vertrauen ihm: Sie nehmen bis zu 34 Tage Lieferzeit hin, ohne abzuwinken.',
+     minus:'Springt ein Custom-Kunde nach der Bestellung ab, kostet das CHF 600 statt 200. Marco schickt eine Kiste Merlot.',
+     quote:'Herr Meier wartet seit Dienstag. DIENSTAG!',hand:['honest','deal','stop'],
+     look:{skin:1,hair:'side',hc:'#5B5B5B',shirt:'#3D5A80',extra:'tie',beard:'stache'}},
+    {id:'aylin',name:'Aylin Demir',age:34,title:'Die Umsatz-Jägerin',
+     bio:'Hat fünf Jahre in London verkauft. Seither trinkt sie Tee mit Milch, findet alles «lovely» und führt eine Strichliste über jeden verlorenen Kunden.',
+     goal:n=>`In mindestens 8 von 12 Wochen verliert Tulip höchstens ${LOSTN(n,3)} Kunden (nicht bestellt oder abgesprungen).`,need:8,
+     ok:h=>h.missed+h.lost<=LOSTN(NL(h),3),
+     gauge:h=>GN(lostAll(h),LOSTN(NL(h),3)),
+     why:h=>lostWhy(h,LOSTN(NL(h),3)),
+     yes:h=>{const t=fewLost(lostAll(h));return [`${t}. Lovely!`,`${t}. Meine Strichliste bleibt kurz.`,`${t}. Darauf einen Tee. Mit Milch.`]},
+     no:[['Not my cup of tea.','Fast. Aber «fast» zahlt keine Rechnung.','Ein Strich zu viel auf meiner Liste.'],
+         ['Das ist Umsatz, der weg ist.','Meine Strichliste wird lang. Ich brauche einen Tee. Einen starken.','Sorry, aber so verkauft man keine Räder.'],
+         ['Meine Strichliste ist voll. Ich brauche ein neues Blatt.','Die Kunden stehen Schlange. Leider bei der Konkurrenz.','Oh dear. Das ist eine Katastrophe.']],
+     rules:{marginAdd:30,cancelMult:2},
+     plus:'Verkauft zu jedem Rad Zubehör: CHF 30 mehr pro Rad.',
+     minus:'Sie verspricht viel: Jeder abgesprungene Kunde kostet CHF 400 statt 200.',
+     quote:'Ein verlorener Kunde ist einer zu viel.',hand:['honest','flash','deal'],
+     look:{skin:2,hair:'bob',hc:'#2B2B2B',shirt:'#F0443E',extra:'collar'}},
+    {id:'jo',name:'Jonas «Jo» Keller',age:24,title:'Der Konfigurator-Nerd',
+     bio:'Hat den Online-Konfigurator im Assessmentjahr an der HSG gebaut und am START Summit gepitcht. Räder ab Stange findet er langweilig.',
+     goal:n=>`In mindestens 8 von 12 Wochen gehen höchstens ${LOSTN(n,3)} Interessenten ohne Rad, und nur Basic darf auf MTS laufen.`,need:8,
+     ok:h=>h.missed<=LOSTN(NL(h),3)&&nonEntry(h).every(i=>h.lines[i].strat!=='MTS'),
+     gauge:h=>Math.min(GN(h.missed,LOSTN(NL(h),3)),nonEntry(h).every(i=>h.lines[i].strat!=='MTS')?9:.5),
+     why:h=>{const m=nonEntry(h).filter(i=>h.lines[i].strat==='MTS').map(i=>CFG.lines[i].name);
+       if(m.length)return `${m.join(' und ')} läuft auf MTS. Räder ab Stange wollte ich nur bei Basic.`;
+       return `${h.missed} Interessenten gingen ohne Rad. Mehr als ${LOSTN(NL(h),3)} wollte ich nicht.`},
+     yes:h=>{const n=h.missed,t=n===0?'Kein Interessent ging ohne Rad':n===1?'Nur ein Interessent ging ohne Rad':`Nur ${n} Interessenten gingen ohne Rad`;return [`${t}. Mein Konfigurator glüht!`,`${t}. Das kommt in mein Pitch-Deck.`,`${t}. Individuell und trotzdem verkauft!`]},
+     no:[['Fast. Der Konfigurator kann mehr.','Knapp daneben. Das ist ein Bug, kein Feature.','Fast gut. Ich schreibe ein Update.'],
+         ['Wozu habe ich den Konfigurator gebaut?','Wir vergraulen die Leute. Aua.','Das gibt schlechte Bewertungen.'],
+         ['Individuell oder gar nicht? Im Moment: gar nicht.','So ein Pitch überlebt keine Fragerunde.','Ich stelle den Konfigurator auf «Wartungsmodus».']],
+     rules:{atoFit:.25,leave:.9},
+     plus:'Sein Konfigurator lenkt Kunden auf Lagerteile: Bei ATO passen Lagerteile viel öfter. Custom-Rahmen: drei von vier statt jeder zweite.',
+     minus:'Bei MTS gehen 9 von 10 Kunden, deren Wunschrad nicht im Lager steht. Sonst sind es 7.',
+     quote:'Individuell oder gar nicht!',hand:['honest','flash','stop'],
+     look:{skin:0,hair:'spiky',hc:'#F2742B',shirt:'#9B6BFF',extra:'headset'}}
+  ],
+  ops:[
+    {id:'heidi',name:'Heidi Gmür',age:47,title:'Frau Gleichmass',
+     bio:'Appenzellerin. Ihre Montage läuft wie eine Schweizer Uhr und ist pünktlich wie die SBB. Stillstand ist ihr Albtraum.',
+     goal:n=>`In mindestens 7 von 12 Wochen ist die Montage zu mindestens 70 % ausgelastet, und Tulip verliert höchstens ${LOSTN(n,6)} Kunden. Wochen mit Zusatzschicht zählen nicht.`,need:7,
+     ok:h=>h.util>=.7&&h.missed+h.lost<=LOSTN(NL(h),6)&&!(h.card&&h.card.id==='shift'),
+     gauge:h=>Math.min(GH(h.util,.7),GN(lostAll(h),LOSTN(NL(h),6)),h.card&&h.card.id==='shift'?.7:9),
+     why:h=>{if(h.card&&h.card.id==='shift')return 'Diese Woche lief eine Zusatzschicht. Solche Wochen zählen für mich nicht.';
+       if(h.util<.7)return `Die Montage war nur zu ${Math.round(h.util*100)} % ausgelastet. Ich wollte mindestens 70 %.`;
+       return lostWhy(h,LOSTN(NL(h),6))},
+     yes:h=>{const p=Math.round(h.util*100);return [`Montage zu ${p} % ausgelastet. Läuft wie eine Schweizer Uhr.`,`${p} % Auslastung und keine Hektik. Genau mein Tempo.`,`${p} % Auslastung. Pünktlich wie die SBB.`]},
+     no:[['Fast im Takt. Aber eben nur fast.','Knapp daneben. Die Uhr geht eine Minute nach.','Fast. Das stört mich mehr, als ich zugebe.'],
+         ['So geht das nicht. Meine Leute brauchen einen vollen, ruhigen Plan.','Erst nichts zu tun, dann Hektik. Ich mag das gar nicht.','Das ist kein Takt. Das ist Free Jazz.'],
+         ['Meine Leute stehen herum wie Touristen auf dem Säntis.','Kein Plan, kein Takt, keine Freude.','So ein Durcheinander gab es nicht einmal an der Landsgemeinde.']],
+     rules:{capMult:1.1,changeCap:.7},
+     plus:'Ihre Montage schafft 10 % mehr Räder pro Woche.',
+     minus:'In einer Woche mit CODP-Umstellung schafft die Montage 30 % weniger.',
+     quote:'Erst planen, dann schrauben.',hand:['prio','turbo','pre'],
+     look:{skin:0,hair:'bun',hc:'#8B5A2B',shirt:'#3D8BFD',extra:'collar',glasses:true}},
+    {id:'tobias',name:'Tobias Frei',age:34,title:'Herr Null-Lager',
+     bio:'Kommt aus Stuttgart und hat ein Buch über Lean gelesen. Seither ist jedes Regal sein Feind. Er ist immer fünf Minuten zu früh und sagt «Tschüss» statt «Adieu».',
+     goal:n=>`In mindestens 6 von 12 Wochen ist das Lager höchstens zu 90 % belegt, und Tulip verliert höchstens ${LOSTN(n,6)} Kunden.`,need:6,
+     ok:h=>h.places/h.storage<=.9&&h.missed+h.lost<=LOSTN(NL(h),6),
+     gauge:h=>Math.min(GL(h.places/h.storage,.9),GN(lostAll(h),LOSTN(NL(h),6))),
+     why:h=>{if(h.places/h.storage>.9)return `Das Lager war zu ${Math.round(100*h.places/h.storage)} % belegt. Ich wollte höchstens 90 %.`;
+       return lostWhy(h,LOSTN(NL(h),6))},
+     yes:h=>{const p=Math.round(100*h.places/h.storage);return [`Lager nur zu ${p} % belegt. Man sieht fast den Boden!`,`${p} % Lagerbelegung. Alles im Fluss. Lean!`,`Lager zu ${p} % belegt. Schaffe, schaffe, Lager leere.`]},
+     no:[['Fast schlank. Da geht noch eine Kiste raus.','Knapp daneben. Ordnung ist das halbe Lager.','Fast. Aber «fast» ist nicht Lean.'],
+         ['Überall Kisten. Ich bekomme Ausschlag.','Das ist totes Kapital mit Staub drauf.','So viel Bestand. Das steht in keinem Lean-Buch.'],
+         ['Das Lager quillt über. Ich finde meinen Schreibtisch nicht mehr.','Das ist kein Lager, das ist ein Museum.','Bei so vielen Kisten hilft nur noch ein Feierabendbier.']],
+     rules:{holdMult:.65,storageMult:.7},
+     plus:'Schlanke Abläufe: Lager kostet 35 % weniger.',
+     minus:'Er hat Regale abgebaut: Das Lager fasst 30 % weniger.',
+     quote:'Lager ist totes Kapital mit Staub drauf.',hand:['shift','prio','turbo'],
+     look:{skin:1,hair:'short',hc:'#2B2B2B',shirt:'#19B5A5',beard:'beard'}},
+    {id:'ruedi',name:'Ruedi Brunner',age:61,title:'Der Das-war-schon-immer-so',
+     bio:'St. Galler durch und durch, seit 30 Jahren im Betrieb. Jede Umstellung kostet ihn Nerven und zwei Kaffee. Seine Bratwurst isst er ohne Senf. Selbstverständlich.',
+     goal:n=>'In mindestens 9 von 12 Wochen verkauft Basic mindestens 30 Räder ab Fertiglager, und kein CODP wird umgestellt.',need:9,
+     ok:h=>h.lines.entry.fromFin>=30&&h.changed===0,
+     gauge:h=>Math.min(GH(h.lines.entry.fromFin,30),h.changed===0?9:.7),
+     why:h=>{if(h.changed)return 'Diese Woche wurde ein CODP umgestellt. Das mag ich gar nicht.';
+       return `Basic hat nur ${h.lines.entry.fromFin} Räder ab Fertiglager verkauft. Ich wollte mindestens 30.`},
+     yes:h=>{const n=h.lines.entry.fromFin;return [`${n} Basic-Räder ab Fertiglager, nichts umgestellt. Eine gute Woche.`,`${n} Räder ab Lager. Alles wie immer. So mag ich das.`,`${n} Räder ab Fertiglager. Das gibt eine Bratwurst. Ohne Senf.`]},
+     no:[['Fast wie immer. Aber eben nicht ganz.','Knapp daneben. Ich nehme noch einen Kaffee.','Fast. Früher hätte das gereicht.'],
+         ['Früher lief das auch ohne solche Experimente.','Ich brauche zwei Kaffee. Mindestens.','Das haben wir noch nie so gemacht. Aus gutem Grund.'],
+         ['Senf auf der Bratwurst wäre weniger schlimm.','So ein Gstürm. Ich gehe an die OLMA.','Dreissig Jahre im Betrieb. Und jetzt das.']],
+     rules:{batchMult:2,changeMult:2},
+     plus:'Routine zahlt sich aus: Jedes Rad ab Fertiglager bringt CHF 200 extra statt 100.',
+     minus:'Jede CODP-Umstellung kostet CHF 10k statt 5k.',
+     quote:'Das haben wir immer so gemacht.',hand:['shift','pre','prio'],
+     look:{skin:0,hair:'bald',hc:'#BDBDBD',shirt:'#6C757D',beard:'stache',extra:'cap'}},
+    {id:'samira',name:'Samira Haddad',age:38,title:'Die Stau-Killerin',
+     bio:'Kommt aus Lyon. Sagt «Oh là là», wenn fertige Aufträge auf die Montage warten, und besteht auf einer richtigen Mittagspause.',
+     goal:n=>`In mindestens 8 von 12 Wochen sind Ende Woche höchstens 5 Aufträge offen (ohne Custom), und Tulip verliert höchstens ${LOSTN(n,5)} Kunden.`,need:8,
+     ok:h=>nonPrem(h).reduce((a,i)=>a+h.lines[i].open,0)<=5&&h.missed+h.lost<=LOSTN(NL(h),5),
+     gauge:h=>Math.min(GN(nonPrem(h).reduce((a,i)=>a+h.lines[i].open,0),5),GN(lostAll(h),LOSTN(NL(h),5))),
+     why:h=>{const o=nonPrem(h).reduce((a,i)=>a+h.lines[i].open,0);
+       if(o>5)return `Ende Woche waren ${o} Aufträge offen (ohne Custom). Ich wollte höchstens 5.`;
+       return lostWhy(h,LOSTN(NL(h),5))},
+     yes:h=>{const o=nonPrem(h).reduce((a,i)=>a+h.lines[i].open,0),t=o===0?'Ende Woche kein einziger Auftrag offen':o===1?'Ende Woche nur ein Auftrag offen':`Ende Woche nur ${o} Aufträge offen`;return [`${t}. Voilà!`,`${t}. Die Werkstatt ist frei. Magnifique!`,`${t}. So bleibt Zeit für eine richtige Mittagspause.`]},
+     no:[['Presque. Fast.','Knapp daneben. Das kürzt meine Mittagspause.','Fast frei. Aber «fast» ist kein Croissant.'],
+         ['Oh là là. Die Aufträge stapeln sich.','Stau in der Werkstatt. Und wer räumt auf? Ich.','So nicht. Das macht mich wahnsinnig!'],
+         ['Oh là là là là. Das ist eine Katastrophe.','In Lyon würde man dafür streiken.','Die Werkstatt ist voll wie die Autoroute du Soleil im August.']],
+     rules:{cardMult:{shift:.5,turbo:.5},queueFee:2000},
+     plus:'Zusatzschicht und Turbo-Montage kosten mit ihr nur die Hälfte.',
+     minus:'Warten Ende Woche mehr als 10 Räder auf die Montage, macht sie Überstunden: CHF 2k.',
+     quote:'Was bereit ist, wird gebaut. Sofort!',hand:['shift','turbo','pre'],
+     look:{skin:3,hair:'curly',hc:'#3A2A1E',shirt:'#FFD23F',extra:'earrings'}}
+  ],
+  buy:[
+    {id:'ursula',name:'Ursula Zehnder',age:58,title:'Frau Vorsicht',
+     bio:'Hat zu Hause einen Notvorrat für drei Winter, Aromat inklusive. Im Betrieb hätte sie das am liebsten auch.',
+     goal:n=>`In mindestens 6 von 12 Wochen ist bei allen Linien ausser Custom kein Teileregal leer, und Tulip verliert höchstens ${LOSTN(n,6)} Kunden.`,need:6,
+     ok:h=>nonPrem(h).every(i=>h.lines[i].stock.every(x=>x>0))&&h.missed+h.lost<=LOSTN(NL(h),6),
+     gauge:h=>{const e=nonPrem(h).reduce((a,i)=>a+h.lines[i].stock.filter(x=>x<=0).length,0);return Math.min(e===0?9:e===1?.8:e===2?.65:.4,GN(lostAll(h),LOSTN(NL(h),6)))},
+     why:h=>{const e=nonPrem(h).flatMap(i=>h.lines[i].stock.map((x,k)=>x>0?null:`${CFG.lines[i].name} ${CFG.comps[k]}`).filter(Boolean));
+       if(e.length)return `${e.length===1?'Ein Teileregal war':e.length+' Teileregale waren'} leer (${e.slice(0,3).join(', ')}${e.length>3?' …':''}). Ich wollte kein einziges leeres Regal.`;
+       return lostWhy(h,LOSTN(NL(h),6))},
+     yes:h=>{const m=Math.min(...nonPrem(h).flatMap(i=>h.lines[i].stock));return [`Kein Teileregal leer. Im knappsten liegen noch ${m} Stück. Ich kann ruhig schlafen.`,`Überall mindestens ${m} Stück im Regal. Kluger Rat, Notvorrat!`,`Mindestens ${m} Stück in jedem Regal. Sicher ist sicher.`]},
+     no:[['Fast sicher. Aber fast sicher ist unsicher.','Knapp. Ich schlafe heute mit einem offenen Auge.','Beinahe. Ich zähle lieber nochmals nach.'],
+         ['Ich habe es doch gesagt!','Und wenn jetzt der Lastwagen nicht kommt?','Mit einem Notvorrat wäre das nicht passiert.'],
+         ['Ich wusste es. Ich wusste es!','Zu Hause im Keller habe ich mehr Vorrat als wir hier.','Jetzt hilft nur noch Beten. Und Bestellen.']],
+     rules:{hoardMult:2,cardMult:{hoard:0},minSafety:1},
+     plus:'Ihr Hamsterkauf bringt doppelt so viel und kostet nichts.',
+     minus:'Unter 1 Woche Vorrat geht mit ihr nichts. Ausnahme: MTO.',
+     quote:'Und wenn der Lastwagen nicht kommt?',hand:['hoard','call','express'],
+     look:{skin:0,hair:'curly',hc:'#C9C9C9',shirt:'#8E6BBF',extra:'scarf',glasses:true}},
+    {id:'kevin',name:'Kevin Baumann',age:31,title:'Der Verhandler',
+     bio:'HSG-Absolvent mit Daunenweste. Feilscht sogar am Kaffeeautomaten im Square. Gebundenes Kapital nimmt er persönlich.',
+     goal:n=>`In mindestens 7 von 12 Wochen liegt das gebundene Kapital unter CHF ${n===3?120:85}k, und Tulip verliert höchstens ${LOSTN(n,5)} Kunden.`,need:7,
+     ok:h=>h.capital<(NL(h)===3?120000:85000)&&h.missed+h.lost<=LOSTN(NL(h),5),
+     gauge:h=>Math.min(GL(h.capital,NL(h)===3?120000:85000),GN(lostAll(h),LOSTN(NL(h),5))),
+     why:h=>{const T=NL(h)===3?120000:85000;
+       if(h.capital>=T)return `${kc(h.capital)} liegen im Lager. Ich wollte unter ${kc(T)}.`;
+       return lostWhy(h,LOSTN(NL(h),5))},
+     yes:h=>{const c=kc(h.capital);return [`Nur ${c} im Lager gebunden. Die Chefin wird mich lieben.`,`${c} Kapital im Lager. Schlank eingekauft. Ich bin gut.`,`${c} im Lager gebunden. Das gibt eine Case Study.`]},
+     no:[['Fast. Da ist noch Verhandlungsspielraum.','Knapp daneben. Ich rufe den Lieferanten nochmals an.','Beinahe ein guter Deal.'],
+         ['Das Geld verdient im Regal keinen Rappen.','Unser Lager ist ein Tresor ohne Zinsen.','So einen Deal hätte ich nie unterschrieben.'],
+         ['Das ist kein Lager. Das ist eine Geldvernichtungsmaschine.','Mit dem Geld könnte man halb Rotmonten kaufen.','Ich brauche einen Kaffee. Den Preis verhandle ich aber.']],
+     rules:{ltAdd:-1,cardMult:{express:2}},
+     plus:'Gut verhandelt: Alle Teile kommen 1 Tag schneller.',
+     minus:'Eilbestellungen kosten mit ihm das Doppelte.',
+     quote:'Was im Regal liegt, verdient kein Geld.',hand:['call','ret','express'],
+     look:{skin:1,hair:'side',hc:'#A0703C',shirt:'#F2B600',extra:'tie'}},
+    {id:'regula',name:'Dr. Regula Iten',age:45,title:'Die Excel-Päpstin',
+     bio:'Dr. oec. HSG. Ihr Bestellplan hat 14 Tabellenblätter und ein Inhaltsverzeichnis. Eilbestellungen zerstören ihn.',
+     goal:n=>`In mindestens 8 von 12 Wochen brauchen höchstens 10 % der Aufträge eine Eilbestellung (ohne Custom), und Tulip verliert höchstens ${LOSTN(n,6)} Kunden.`,need:8,
+     ok:h=>h.specShare<=.1&&h.missed+h.lost<=LOSTN(NL(h),6),
+     gauge:h=>Math.min(h.specShare<=.1?9:.1/h.specShare,GN(lostAll(h),LOSTN(NL(h),6))),
+     why:h=>{if(h.specShare>.1)return `${Math.round(h.specShare*100)} % der Aufträge brauchten eine Eilbestellung. Ich wollte höchstens 10 %.`;
+       return lostWhy(h,LOSTN(NL(h),6))},
+     yes:h=>{const p=Math.round(h.specShare*100);return [`Nur ${p} % Eilbestellungen. Mein Excel ist glücklich.`,`${p} % Eilbestellungen. Sauber geplant.`,`${p} % Eilbestellungen. Das kommt in meine nächste Publikation.`]},
+     no:[['Fast nach Plan. Ich färbe die Zelle gelb.','Knapp daneben. Kleine Abweichung in Tabellenblatt 9.','Beinahe. Der Plan hält, aber er knirscht.'],
+         ['Das war so nicht geplant.','Ich färbe die Zelle rot.','Mein Plan hat jetzt Fussnoten. Viele.'],
+         ['Mein Plan ist Konfetti.','Das war so nicht geplant. Gar nichts davon.','14 Tabellenblätter. Alle falsch.']],
+     rules:{foresight:1,maxStep:1},
+     plus:'Ihre Prognose sieht Nachfrage-Sprünge eine Woche früher. Der Einkauf bestellt rechtzeitig mehr.',
+     minus:'Alles nach Plan: Der Vorrat-Regler lässt sich pro Woche nur um eine Stufe ändern.',
+     quote:'Das war so nicht geplant.',hand:['hoard','call','ret'],
+     look:{skin:2,hair:'bun',hc:'#2B2B2B',shirt:'#2EBD6B',extra:'pencil',glasses:true}},
+    {id:'bruno',name:'Bruno Caduff',age:55,title:'Der Sparfuchs',
+     bio:'Bündner in St. Gallen. Dreht jeden Franken zweimal um, sammelt Cumulus-Punkte und fährt zum Einkaufen nach Konstanz.',
+     goal:n=>`In mindestens 9 von 12 Wochen macht Tulip mindestens CHF ${n===3?7:5}k Gewinn.`,need:9,
+     ok:h=>h.profit>=(NL(h)===3?7000:5000),
+     gauge:h=>GH(h.profit,NL(h)===3?7000:5000),
+     why:h=>{const T=kc(NL(h)===3?7000:5000);
+       if(h.profit<0)return `Tulip hat diese Woche ${money(-h.profit)} verloren. Ich wollte mindestens ${T} Gewinn.`;
+       return `Nur ${money(h.profit)} Gewinn. Ich wollte mindestens ${T}.`},
+     yes:h=>{const p=money(h.profit);return [`${p} Gewinn. Schwarze Zahlen. Schöne Woche.`,`${p} Gewinn. Die Kasse klingelt.`,`${p} Gewinn. Fast so schön wie doppelte Cumulus-Punkte.`]},
+     no:[['Fast. Ein paar Franken fehlen. Die finde ich noch.','Knapp daneben. Ich drehe jeden Franken nochmals um.','Beinahe. Da hat jemand zu viel ausgegeben.'],
+         ['Wer bezahlt das? Wir!','Die Kasse ist mager. Mir wird schwindlig.','Dafür fahre ich nicht einmal nach Konstanz.'],
+         ['Was kostet das? Zu viel!','Mir wird schlecht. Ich zähle mein Münz.','So viel Geld weg. Da hilft kein Rabattmärkli.']],
+     rules:{fixedAdd:-1500,cardAdd:2000},
+     plus:'Spart überall: CHF 1\'500 weniger Fixkosten pro Woche.',
+     minus:'Jede Reaktionskarte, die etwas kostet, kostet mit ihm CHF 2k mehr.',
+     quote:'Was kostet das? Zu viel.',hand:['hoard','ret','call'],
+     look:{skin:1,hair:'bald',hc:'#7A5A3A',shirt:'#F2742B',extra:'bowtie',glasses:true}}
+  ]
+};
+/* Stufe aus dem Wochenziel: 0 erfüllt, 1 knapp verfehlt, 2 verfehlt, 3 weit verfehlt */
+const STAGE_TXT=['Wochenziel erfüllt','Wochenziel knapp verfehlt','Wochenziel verfehlt','Wochenziel weit verfehlt'];
+function stageOf(ch,h){if(ch.ok(h))return 0;const g=ch.gauge(h);return g>=.85?1:g>=.6?2:3}
+
+const CARDS={
+  shift:{role:'ops',name:'Zusatzschicht',flavor:'Bratwurst und Bürli für alle, das Licht bleibt an.',effect:'Die Montage schafft diese Woche 35 % mehr.',tip:'Hilft, wenn Räder auf einen Montageplatz warten: bei Hype, Grossauftrag oder Grippe. Hilft nicht, wenn Teile fehlen.'},
+  turbo:{role:'ops',name:'Turbo-Montage',flavor:'Zwei Schrauber pro Rad, der Velokurier wartet schon vor dem Tor.',effect:'Diese Woche geht jedes Rad 2 Tage schneller raus (Montage und Versand je 1 Tag).',tip:'Senkt die Lieferzeit, die Interessenten nächste Woche sehen. Stark bei Paket-Streik.'},
+  prio:{role:'ops',name:'Vorfahrt',flavor:'Eine Linie darf vordrängeln. Sehr unschweizerisch.',effect:'Eine Linie wird diese Woche zuerst montiert.',line:true,tip:'Hilft nur, wenn die Montage voll ist. Custom bringt am meisten pro Rad.'},
+  pre:{role:'ops',name:'Vorarbeiten',flavor:'Freie Hände bauen auf Vorrat. Wie Lernen vor der Lernphase.',effect:'Eine Linie baut diese Woche bis zu 1 Woche Fertigräder vor.',line:true,tip:'In der Woche vor einem Ansturm spielen. Braucht freie Montage und Teile im Lager.'},
+  express:{role:'buy',name:'Eilbestellung',flavor:'Der Kurier ist schneller als der Voralpen-Express.',effect:'Alle Teile, die ihr diese Woche bestellt, kommen in der halben Zeit.',tip:'Hilft bei leeren Regalen und nach einem Rückruf. Hilft nicht, wenn ein Lieferant gar nicht liefert.'},
+  hoard:{role:'buy',name:'Hamsterkauf',flavor:'Kisten bis unters Dach. Wie der Notvorrat im Keller.',effect:'Ihr bestellt sofort 2 Wochen Extra-Vorrat von einem Teil, für alle Linien.',part:true,tip:'Gleich nach einer Lieferantenwarnung spielen. Die Ware kommt erst nach der normalen Lieferzeit an.'},
+  call:{role:'buy',name:'Insider-Anruf',flavor:'Ein Kaffee mit einem HSG-Alumnus. Der kennt immer jemanden.',effect:'Ihr erfahrt sofort, was in den nächsten Wochen wirklich passiert.',tip:'Zeigt, ob eine Warnung echt ist und wie lange ein Hype hält. Am meisten wert direkt nach einer Warnung.'},
+  ret:{role:'buy',name:'Retouren-Deal',flavor:'Der Lieferant nimmt Teile zurück. Gegen eine kleine Gebühr, versteht sich.',effect:'Die Hälfte der Lagerteile einer Linie geht zurück. Das Kapital sinkt.',line:true,tip:'Nach Fehlalarm oder Strohfeuer. Zuerst den Vorrat senken, sonst bestellt ihr gleich wieder nach.'},
+  honest:{role:'sales',name:'Ehrliche Ansage',flavor:'«Es dauert leider länger. Exgüsi!»',effect:'Diese Woche bestellen alle Interessenten trotz langer Lieferzeit. Alle Kunden warten 7 Tage länger.',tip:'Rettet Verkäufe, wenn die Lieferzeit hoch ist. Aber: Ihr müsst danach auch liefern, sonst springen die Kunden ab.'},
+  stop:{role:'sales',name:'Ausverkauft-Schild',flavor:'Bestellknopf aus. Wie die Läden am Sonntag.',effect:'Eine Linie nimmt diese Woche nur 30 % der Bestellungen an.',line:true,tip:'Wenn eine Linie gar nicht liefern kann. Erspart euch abgesprungene Kunden.'},
+  flash:{role:'sales',name:'Blitz-Rabatt',flavor:'Minus 10 %, nur diese Woche. Günstiger als in Konstanz!',effect:'Eine Linie bekommt diese Woche 50 % mehr Bestellungen.',line:true,tip:'Leert ein volles Lager. Gut bei Flaute. Bringt nichts, wenn ihr nicht liefern könnt.'},
+  deal:{role:'sales',name:'Nimm-was-da-ist-Deal',flavor:'Ein St. Galler Biber für alle, die auf den Sonderwunsch verzichten.',effect:'Diese Woche nehmen alle Kunden einer Linie, was im Lager liegt.',line:true,tip:'Stark, wenn Teile oder Fertigräder im Lager liegen und Sonderwünsche lange dauern.'}
+};
+function cardPrice(rules,id){
+  const base=CARD_COST[id]||0,m=rules.cardMult[id]!=null?rules.cardMult[id]:1,c=Math.round(base*m)+(base>0?rules.cardAdd:0);
+  if(id==='ret')return `${Math.round(10*m)} % des Warenwerts${rules.cardAdd?' plus CHF 2k':''}.`;
+  if(c<=0)return id==='pre'?'Gratis. Bindet aber Kapital.':id==='prio'?'Gratis. Die anderen Linien warten länger.':id==='stop'?'Gratis. Der Umsatz fehlt aber.':'Gratis.';
+  return `CHF ${String(c/1000).replace('.',',')}k Sonderkosten.${id==='hoard'?' Bindet Kapital.':''}`;
+}
+
+/* ---------- Ereignis-Vorrat ---------- */
+const KNAME=['Rahmen','Schaltgruppen','Laufräder'];
+const DEM_TEXT={
+  hype:{'-1':['warn','Nachfragesignal','Rico rollt','Influencer Rico Rennrad zeigt das {L}-Bike in einem Video. 200\'000 Views in einer Nacht. Die ersten Extra-Bestellungen trudeln ein. Strohfeuer oder Trend?','viral'],
+    0:['crit','Ansturm','#TulipFieber','Ricos Video hat 4 Millionen Views. Die Bestellungen für {L} gehen durch die Decke. Eure Prognose hat das nicht kommen sehen.','boom'],
+    1:['crit','Ansturm','Die Schlange wird länger','Der Hype um {L} hält an. Im Postfach stapeln sich die Fragen: «Wo bleibt mein Rad?»','queue'],
+    2:['warn','Nachfrage','Rico entdeckt das Einrad','Der Hype flaut ab. Die Bestellungen für {L} sinken, liegen aber noch über normal. Wer jetzt Berge bestellt, sitzt bald darauf.','unicycle'],
+    3:['none','Nachfrage','Der Hype ist vorbei','Rico fährt jetzt Einrad, eure {L}-Kunden wieder normal. Zeit für einen Blick ins Lager.','calm']},
+  flash:{'-1':['warn','Nachfragesignal','Rico rollt','Influencer Rico Rennrad zeigt das {L}-Bike in einem Video. 200\'000 Views in einer Nacht. Die ersten Extra-Bestellungen trudeln ein. Strohfeuer oder Trend?','viral'],
+    0:['crit','Ansturm','#TulipFieber','Ricos Video hat 4 Millionen Views. Die Bestellungen für {L} gehen durch die Decke. Eure Prognose hat das nicht kommen sehen.','boom'],
+    1:['warn','Nachfrage','Und schon wieder still','So schnell kann es gehen: Rico hat ein neues Lieblingsvelo. Von einer anderen Marke. Die Bestellungen für {L} fallen sogar unter normal.','unicycle']},
+  trend:{'-1':['warn','Nachfragesignal','Etwas liegt in der Luft','Der Benzinpreis steigt. In den Velo-Foren gilt das {L}-Bike als Pendler-Tipp. Die Bestellungen ziehen leicht an. Eintagsfliege oder mehr?','trend'],
+    0:['warn','Nachfrage','Die Pendler kommen','Kein Knall, aber stetig: Jede Woche wollen mehr Leute ein {L}-Bike. Das sieht nicht nach Strohfeuer aus.','trend'],
+    2:['warn','Nachfrage','Das neue Normal','Die Nachfrage nach {L} hat sich auf hohem Niveau eingependelt. Sie bleibt dort.','queue']},
+  slump:{'-1':['warn','Nachfragesignal','Neuer Laden gegenüber','«Blitz-Bikes» eröffnet einen Online-Shop. Eröffnungsangebot: 30 % Rabatt auf alles, was eurem {L}-Bike gleicht.','rival'],
+    0:['crit','Flaute','Rabattschlacht','Blitz-Bikes räumt ab. Eure Bestellungen für {L} brechen ein. Und euer Lager ist für normale Zeiten gefüllt.','rival'],
+    1:['crit','Flaute','Blitz-Bikes legt nach','Zweite Woche Rabattschlacht. Was bei {L} im Lager steht, kostet jede Woche Geld.','rival'],
+    3:['good','Nachfrage','Blitz-Bikes geht die Luft aus','Der Rabatt ist vorbei. Die ersten {L}-Kunden kommen zurück.','shop']},
+  bulk:{'-1':['warn','Grossauftrag','Ein dicker Fisch','Der Velokurier «Flitz» will seine Flotte erneuern: {N} {L}-Bikes auf einen Schlag. Nächste Woche wird unterschrieben. Lieferfrist: 3 Wochen.','contract'],
+    0:['crit','Grossauftrag','Unterschrieben!','Flitz hat bestellt: {N} {L}-Bikes zusätzlich, alle diese Woche. Lieferfrist 3 Wochen. Wer nicht liefert, verliert den Auftrag.','contract'],
+    2:['warn','Grossauftrag','Flitz schaut auf die Uhr','Die Frist für den Grossauftrag läuft ab. Was bis Ende Woche nicht geliefert ist, wird storniert.','queue']}
+};
+const SUP_WARN=['warn','Lieferantenwarnung','Seltsame Mail von {S}','Euer einziger Lieferant für {K} schreibt: «Kleine technische Probleme. Lieferungen evtl. verzögert.» Evtl.? Kleine? Hm.','mail'];
+const SUP_TEXT={
+  out:{0:['crit','Lieferausfall','Das Tor bleibt zu','{S} liefert nicht mehr. Keine {K}, für keine Linie. Auch bestellte Ware bleibt stecken. Jetzt zählt, was im Lager liegt.','closed'],
+    1:['crit','Lieferausfall','Leere Regale','Weiterhin keine {K}. Wer Vorrat hat, liefert. Wer keinen hat, vertröstet.','empty'],
+    2:['crit','Lieferausfall','Funkstille','Bei {S} nimmt niemand mehr ab. Immer noch keine {K}. Durchhalten.','silence'],
+    3:['crit','Lieferausfall','Licht am Ende des Tunnels','{S} meldet: «Nächste Woche liefern wir wieder.» Bis dahin gibt es keine {K}.','tunnel'],
+    end:['good','Erholung','Der Lastwagen hupt','Die {K} sind da! Jetzt den Rückstau abbauen, bevor noch mehr Kunden abspringen.','truck']},
+  delay:{0:['crit','Lieferverzug','Stau am Zoll','Die {K} von {S} stecken am Zoll fest. Jede neue Bestellung braucht ab jetzt doppelt so lange. Wie lange das dauert, weiss niemand.','customs'],
+    1:['crit','Lieferverzug','Die Schranke klemmt','Der Zoll prüft weiter jede Kiste. {K} brauchen immer noch doppelt so lange.','customs'],
+    2:['warn','Lieferverzug','Noch eine Woche','{S} verspricht: Nächste Woche läuft der Zoll wieder normal.','customs'],
+    end:['good','Erholung','Freie Fahrt','Der Zoll winkt wieder durch. {K} kommen in der normalen Zeit.','truck']},
+  false:{0:['good','Entwarnung','Fehlalarm','{S} meldet: «Problem gelöst, alles läuft.» Die ganze Aufregung war umsonst. Wer gehamstert hat, hat jetzt sehr volle Regale.','truck']},
+  badBatch:{0:['crit','Rückruf','Rückruf!','{S} ruft eine fehlerhafte Charge zurück. 60 % eurer {K} im Lager sind unbrauchbar und müssen raus. Nachschub kommt mit normaler Lieferzeit.','broken']}
+};
+const MIN_TEXT={
+  flu:['warn','Betrieb','Grippewelle','Die halbe Werkstatt liegt flach. Die Montage schafft diese und nächste Woche ein Drittel weniger.','flu'],
+  water:['warn','Betrieb','Wasser im Lager','Ein Rohr ist geplatzt. 40 % der Lagerfläche sind drei Wochen gesperrt. Was nicht hineinpasst, wird nicht bestellt.','water'],
+  fair:['good','Markt','Velo-Messe','Tulip hat einen Stand an der Velo-Messe. Diese Woche wollen bei allen Linien ein Viertel mehr Leute ein Rad.','fair'],
+  strike:['warn','Betrieb','Die Paketboten streiken','Jede Lieferung braucht diese Woche 4 Tage länger. Nächste Woche sehen das alle Interessenten im Konfigurator.','strike']
+};
+const QUIET=[
+  ['none','Ruhige Woche','Kaffee, Kisten, kein Stress','Die Bestellungen kommen herein wie erwartet. Zeit für einen Blick auf eure Zahlen.','calm'],
+  ['none','Ruhige Woche','Postkarte von Tilda','Chefin Tilda schreibt vom Lago Maggiore: «Läuft alles?» Im Moment: ja.','shop'],
+  ['none','Ruhige Woche','Normalbetrieb','Nichts brennt, nichts fehlt. Solche Wochen sind selten. Nutzt sie.','calm'],
+  ['none','Ruhige Woche','Inventur','Die Werkstatt zählt Schrauben. Draussen ist alles ruhig.','calm']
+];
+function fill(t,sc){
+  const L=sc.dem.line!=='x'?CFG.lines[sc.dem.line].name:'',K=KNAME[sc.sup.comp],S=CFG.suppliers[sc.sup.comp],N=BULK_N[sc.dem.line]||'';
+  return t.replace(/\{L\}/g,L).replace(/\{K\}/g,K).replace(/\{S\}/g,S).replace(/\{N\}/g,N);
+}
+/* Alle Meldungen einer Woche, wichtigste zuerst */
+function weekNews(sc,r){
+  const out=[],push=(a,pri)=>{if(a)out.push({pri,tone:a[0],tag:a[1],title:fill(a[2],sc),body:fill(a[3],sc),scene:a[4]})};
+  const s=sc.sup,d=sc.dem,isOut=s.type==='outLong'||s.type==='outShort',st=isOut?SUP_TEXT.out:SUP_TEXT[s.type];
+  if(r===s.warn)push(SUP_WARN,3);
+  if(r>=s.start){const k=r-s.start;
+    if(s.dur===0){if(k===0)push(st[0],1)}
+    else if(r<=s.end){const last=r===s.end&&s.dur>1;push(k===0?st[0]:last&&s.type!=='outShort'?(st[3]||st[2]):st[Math.min(k,2)]||st[1],k===0?1:6)}
+    else if(r===s.end+1)push(st.end,5);
+  }
+  const dt=DEM_TEXT[d.type];if(dt){const k=r-d.start;if(dt[k])push(dt[k],k===0?2:k===-1?4:7)}
+  for(const m of sc.minor)if(m.week===r)push(MIN_TEXT[m.type],5.5);
+  if(r===1)out.unshift({pri:0,tone:'none',tag:'Start',title:'Montagmorgen bei Tulip Bikes',body:'Chefin Tilda Tulpe drückt euch den Schlüssel in die Hand. «Ab heute führt ihr den Betrieb. Zwölf Wochen lang. In der Kasse liegen CHF 30k. Macht mehr daraus.» Bisher lief alles auf ATO mit einer Woche Teilevorrat.',scene:'shop'});
+  if(!out.length){const q=QUIET[(sc.seed+r)%QUIET.length];push(q,9)}
+  out.sort((a,b)=>a.pri-b.pri);
+  return out;
+}
+/* Was gerade gilt (für Hinweis-Chips) */
+function weekStatus(sc,r){
+  const o=[],s=sc.sup;
+  if(supOn(sc,r)){const isOut=s.type!=='delay';o.push(isOut?`Keine ${KNAME[s.comp]} lieferbar`:`${KNAME[s.comp]}: doppelte Lieferzeit`)}
+  if(minorOn(sc,'flu',r,2))o.push('Grippe: Montage −35 %');
+  if(minorOn(sc,'water',r,3))o.push('Lager: 40 % gesperrt');
+  if(minorOn(sc,'strike',r,1))o.push('Streik: Versand +4 Tage');
+  if(minorOn(sc,'fair',r,1))o.push('Messe: +25 % Interessenten');
+  return o;
+}
+function insider(sc,r){
+  const d=sc.dem,s=sc.sup,L=d.line!=='x'?CFG.lines[d.line].name:'',K=KNAME[s.comp],S=CFG.suppliers[s.comp],p=[];
+  if(r<=d.start+1){
+    const w=d.start;
+    p.push({hype:`Nachfrage: Der Hype um ${L} wird ${d.sev?'riesig':'gross'}. Er startet in Woche ${w} und hält etwa drei Wochen.`,
+      flash:`Nachfrage: Der Rummel um ${L} ist ein Strohfeuer. Nur Woche ${w} ist stark, danach kommen sogar weniger Bestellungen als normal.`,
+      trend:`Nachfrage: ${L} wird ab Woche ${w} dauerhaft beliebter. Am Ende sind es rund ${d.sev?60:40} % mehr Bestellungen. Das bleibt bis zum Schluss.`,
+      slump:`Nachfrage: Blitz-Bikes drückt eure ${L}-Bestellungen ab Woche ${w} drei Wochen lang um ${d.sev?50:35} %. Danach erholt es sich.`,
+      bulk:`Nachfrage: Flitz bestellt in Woche ${w} sicher ${BULK_N[d.line]} ${L}-Bikes. Danach ist alles wieder normal.`}[d.type]);
+  }
+  if(r<=s.end+0&&r>=s.warn-3||r<s.start){
+    if(r<=s.start||(s.dur>0&&r<=s.end))p.push({
+      outLong:`Lieferung: ${S} fällt ab Woche ${s.start} aus. Bis Ende Woche ${s.end} kommt kein einziges Teil (${K}).`,
+      outShort:`Lieferung: ${S} fällt ab Woche ${s.start} aus, aber nur kurz. Ab Woche ${s.end+1} kommen wieder ${K}.`,
+      delay:`Lieferung: Ab Woche ${s.start} stecken ${K} drei Wochen am Zoll fest. Jede Bestellung braucht doppelt so lange.`,
+      false:`Lieferung: Bei ${S} (${K}) gibt es in Woche ${s.warn} Aufregung. Es ist aber ein Fehlalarm. Es passiert nichts.`,
+      badBatch:`Lieferung: ${S} ruft in Woche ${s.start} eine Charge zurück. 60 % eurer ${K} im Lager werden unbrauchbar.`}[s.type]);
+  }
+  const mn={flu:'Grippewelle: Die Montage schafft zwei Wochen lang ein Drittel weniger',water:'Wasserschaden: 40 % des Lagers sind drei Wochen gesperrt',fair:'Velo-Messe: ein Viertel mehr Interessenten bei allen Linien',strike:'Paket-Streik: Lieferungen brauchen 4 Tage länger'};
+  for(const m of sc.minor)if(m.week>r)p.push(`Betrieb: In Woche ${m.week} kommt etwas dazu. ${mn[m.type]}.`);
+  if(!p.length)p.push('Alles ruhig. Bis zum Schluss ist nichts Besonderes in Sicht.');
+  return p;
+}
+
+const STRAT={
+  MTS:{t:'Make-to-Stock',s:'Lager',pos:4,
+    note:'Fertige Räder liegen im Lager. Kunden bekommen ihr Rad sofort. Dafür bindet ihr viel Kapital.',
+    sl:'Fertigräder-Vorrat',pro:'Lieferung in 3 Tagen. Schützt vor Lieferausfällen.',con:'Viel Kapital im Lager. Ladenhüter, wenn Kunden etwas anderes wollen.',fit:'Passt bei stabiler Nachfrage und Standardrädern.'},
+  ATO:{t:'Assemble-to-Order',s:'Montage',pos:2,
+    note:'Teile liegen im Lager. Montiert wird erst nach der Bestellung.',
+    sl:'Teile-Vorrat',pro:'Kunden wählen aus Paketen. Weniger Kapital als bei Fertigrädern.',con:'Fehlt ein Teil, steht das ganze Rad. Die Montage kann stauen.',fit:'Passt bei schwankender Nachfrage und Standardteilen.'},
+  MTO:{t:'Make-to-Order',s:'Auftrag',pos:0,
+    note:'Alles beginnt mit der Bestellung. Kaum Lager. Kunden warten auf das langsamste Teil.',
+    sl:'Kein Vorrat bei MTO',pro:'Fast kein Kapital gebunden. Jeder Sonderwunsch geht.',con:'Lange Lieferzeit. Kein Puffer, wenn der Lieferant ausfällt.',fit:'Passt bei Sonderwünschen und geduldigen Kunden.'}
+};
+const CONSEQ={
+  entry:{MTS:'Lieferung in 3 Tagen. Das lieben Basic-Kunden: Alle bestellen. Serienmontage bringt CHF 100 extra pro Rad. Zu viele Fertigräder werden aber zu Ladenhütern.',
+    ATO:'Lieferung in rund 5 Tagen. Fast jeder dritte Interessent kauft dann lieber woanders.',
+    MTO:'Lieferung in 12 Tagen oder mehr. Neun von zehn Interessenten winken ab.'},
+  mid:{MTS:'Nur jedes zweite Lagerrad passt zum Wunsch. Wer kein Rad ab Stange will, geht meist. Das kostet rund jeden dritten Verkauf, und die Ladenhüter kosten Geld.',
+    ATO:'Lieferung in rund 5 Tagen bei voller Auswahl. Das passt den Performance-Kunden.',
+    MTO:'Lieferung in 12 Tagen. Etwa 4 von 10 Interessenten ist das zu lang.'},
+  prem:{MTS:'Nur jedes zehnte Lagerrad passt. Rund 6 von 10 Custom-Kunden gehen ohne Rad. Jeder hätte CHF 2\'400 gebracht. Und die Räder stehen teuer herum.',
+    ATO:'Jeder zweite Kunde findet einen passenden Rahmen im Lager und hat sein Rad nach rund 5 Tagen. Die anderen warten gut 4 Wochen. Im Schnitt sind es rund 3 Wochen.',
+    MTO:'Rund 33 Tage für jeden Kunden. Etwa jedem fünften ist das zu lang. Kein Lager, aber auch kein Schutz bei einem Lieferausfall.'}
+};
+const NODES=['Lieferant','Teile&shy;lager','Montage','Fertig&shy;räder','Kunde'];
+
+/* ===== Zeichnungen: Figuren, Szenen, Karten-Icons (alles SVG) ===== */
+const INK='#151515';
+const S3=`stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const aP=(d,f='none',e='')=>`<path d="${d}" fill="${f}" ${S3} ${e}/>`;
+const aC=(x,y,r,f='none',e='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${S3} ${e}/>`;
+const aR=(x,y,w,h,f='none',rx=4,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${S3} ${e}/>`;
+const aT=(x,y,t,size=16,f=INK,e='')=>`<text x="${x}" y="${y}" font-family="Bangers,Impact,sans-serif" font-size="${size}" fill="${f}" text-anchor="middle" ${e}>${t}</text>`;
+const aL=(d,col,w=3)=>`<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const WOB='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter></defs></svg>';
+
+const SKIN=['#FFDFC4','#F3C6A0','#D9A074','#B67B52'];
+
+/* ---------- Figuren ---------- */
+function face(ch,mood){
+  const k=ch.look,sk=SKIN[k.skin],hc=k.hc;mood=mood||'ok';
+  let s=`<svg class="face" viewBox="0 0 120 130" role="img" aria-label="${ch.name}"><g filter="url(#wob)">`;
+  if(k.hair==='long')s+=aP('M27 62 Q22 16 60 16 Q98 16 93 62 L98 110 L22 110 Z',hc);
+  if(k.hair==='bob')s+=aP('M27 58 Q24 18 60 18 Q96 18 93 58 L95 84 Q87 92 80 84 L40 84 Q33 92 25 84 Z',hc);
+  if(k.hair==='bun')s+=aC(60,15,11,hc);
+  if(k.extra==='headset')s+=aL('M29 58 Q29 10 60 10 Q91 10 91 58',INK,7)+aL('M29 58 Q29 10 60 10 Q91 10 91 58','#444',3);
+  s+=aP('M14 132 Q16 101 42 96 L78 96 Q104 101 106 132 Z',k.shirt);
+  s+=aP('M50 82 L50 98 Q60 105 70 98 L70 82 Z',sk);
+  if(k.extra==='collar')s+=aP('M46 96 L60 108 L52 114 Z','#fff')+aP('M74 96 L60 108 L68 114 Z','#fff');
+  if(k.extra==='tie')s+=aP('M46 96 L60 106 L52 112 Z','#fff')+aP('M74 96 L60 106 L68 112 Z','#fff')+aP('M60 106 L55 113 L60 131 L65 113 Z','#F0443E');
+  if(k.extra==='bowtie')s+=aP('M60 104 L46 97 L46 111 Z','#F0443E')+aP('M60 104 L74 97 L74 111 Z','#F0443E')+aC(60,104,3.5,'#F0443E');
+  if(k.extra==='scarf')s+=aP('M42 92 Q60 106 78 92 L80 102 Q60 116 40 102 Z','#FFD23F')+aP('M66 106 L72 124 L62 124 L60 110 Z','#FFD23F');
+  s+=aC(32,60,6,sk)+aC(88,60,6,sk);
+  s+=aP('M33 54 Q33 26 60 26 Q87 26 87 54 Q87 78 72 88 Q60 94 48 88 Q33 78 33 54 Z',sk);
+  if(k.extra==='earrings')s+=aC(31,71,3.6,'#FFD23F')+aC(89,71,3.6,'#FFD23F');
+  if(k.beard==='beard')s+=aP('M34 60 Q35 84 48 90 Q60 96 72 90 Q85 84 86 60 Q80 74 60 75 Q40 74 34 60 Z',hc);
+  // Haare vorne
+  if(k.hair==='short')s+=aP('M32 52 Q30 21 60 21 Q90 21 88 52 Q82 36 60 35 Q38 36 32 52 Z',hc);
+  if(k.hair==='side')s+=aP('M32 54 Q27 19 62 20 Q93 21 88 54 Q84 40 72 36 Q54 47 32 54 Z',hc);
+  if(k.hair==='spiky')s+=aP('M32 52 L34 30 L42 38 L46 19 L54 33 L60 13 L66 33 L74 19 L78 38 L86 30 L88 52 Q60 34 32 52 Z',hc);
+  if(k.hair==='curly')s+=[[31,52,9],[89,52,9],[36,38,11],[84,38,11],[47,27,11],[73,27,11],[60,23,12]].map(c=>aC(c[0],c[1],c[2],hc)).join('');
+  if(k.hair==='long'||k.hair==='bob'||k.hair==='bun')s+=aP('M32 53 Q35 23 60 23 Q85 23 88 53 Q72 34 32 53 Z',hc);
+  if(k.hair==='bald')s+=aP('M31 57 Q27 44 36 39 Q37 50 35 59 Z',hc)+aP('M89 57 Q93 44 84 39 Q83 50 85 59 Z',hc)+aL('M52 32 Q58 29 64 31','#fff',3);
+  if(k.extra==='cap')s+=aP('M31 46 Q32 19 60 19 Q88 19 89 46 Z','#3D8BFD')+aP('M28 44 L98 44 Q104 49 98 52 L28 50 Z','#2B6FD6');
+  // Brille
+  if(k.glasses)s+=aC(49,60,9.5,'#ffffff','fill-opacity=".45"')+aC(71,60,9.5,'#ffffff','fill-opacity=".45"')+aL('M58.5 60 L61.5 60 M39.5 59 L33 57 M80.5 59 L87 57',INK,3);
+  // Augen und Brauen
+  if(mood==='happy'){s+=aL('M45 61 Q49 55 53 61 M67 61 Q71 55 75 61',INK,3)+aL('M43 50 Q49 46 55 50 M65 50 Q71 46 77 50',INK,3)}
+  else{
+    s+=`<circle cx="49" cy="61" r="3.2" fill="${INK}"/><circle cx="71" cy="61" r="3.2" fill="${INK}"/>`;
+    if(mood==='worried')s+=aL('M43 54 L55 48 M65 48 L77 54',INK,3);
+    else if(mood==='angry')s+=aL('M42 46 L55 53 M65 53 L78 46',INK,3.6);
+    else s+=aL('M43 51 L55 50 M65 50 L77 51',INK,3);
+  }
+  s+=aL('M60 63 Q64 70 59 72',INK,2.6);
+  const my=k.beard==='stache'?3:0;
+  if(mood==='happy')s+=`<circle cx="42" cy="72" r="5" fill="#FF7EB6" opacity=".55"/><circle cx="78" cy="72" r="5" fill="#FF7EB6" opacity=".55"/>`+aP(`M48 ${76+my} Q60 ${90+my} 72 ${76+my} Z`,'#fff');
+  else if(mood==='worried')s+=aL(`M50 ${82+my} Q55 ${77+my} 60 ${81+my} Q65 ${85+my} 70 ${80+my}`,INK,3);
+  else if(mood==='angry')s+=aP(`M49 ${84+my} Q60 ${74+my} 71 ${84+my} Z`,'#fff');
+  else s+=aL(`M50 ${79+my} Q60 ${84+my} 70 ${79+my}`,INK,3);
+  if(k.beard==='stache')s+=aP('M47 76 Q54 70 60 74 Q66 70 73 76 Q66 80 60 77 Q54 80 47 76 Z',hc);
+  if(k.extra==='headset')s+=aR(24,52,10,18,'#444',4)+aR(86,52,10,18,'#444',4)+aL('M29 70 Q30 88 46 86',INK,3)+aC(48,86,3.5,'#444');
+  if(k.extra==='pencil')s+=aP('M84 30 L90 28 L98 56 L95 62 L91 58 Z','#FFD23F');
+  // Stimmungszeichen
+  if(mood==='happy')s+=aP('M104 20 L107 29 L116 32 L107 35 L104 44 L101 35 L92 32 L101 29 Z','#FFD23F')+aP('M16 30 L18 36 L24 38 L18 40 L16 46 L14 40 L8 38 L14 36 Z','#FFD23F');
+  if(mood==='worried')s+=aP('M100 30 Q108 42 104 47 Q100 51 96 47 Q92 42 100 30 Z','#7FD4FF');
+  if(mood==='angry')s+=aL('M96 18 Q101 23 96 28 M106 18 Q101 23 106 28 M94 23 L90 23 M108 23 L112 23','#F0443E',3.4)+aL('M14 30 Q8 26 12 20 M20 26 Q16 20 21 15','#F0443E',3);
+  return s+'</g></svg>';
+}
+
+/* ---------- Bausteine für Szenen ---------- */
+function bike(x,y,s,col){
+  const d='M-24 -16 L-2 -16 L-10 -42 Z M-10 -42 L16 -42 L-2 -16 M16 -42 L24 -16';
+  return `<g transform="translate(${x} ${y}) scale(${s})">${aC(-24,-16,15,'#fff')}${aC(24,-16,15,'#fff')}${aL(d,INK,8)}${aL(d,col,4)}${aL('M-17 -46 L-3 -46 M16 -42 L18 -51 L27 -53',INK,3.4)}<circle cx="-24" cy="-16" r="2.6" fill="${INK}"/><circle cx="24" cy="-16" r="2.6" fill="${INK}"/></g>`;
+}
+function heart(x,y,s,col){return `<g transform="translate(${x} ${y}) scale(${s})">${aP('M0 8 C-16 -4 -8 -16 0 -7 C8 -16 16 -4 0 8 Z',col)}</g>`}
+function burst(x,y,r,col,txt,size,n){
+  n=n||12;let d='';for(let i=0;i<n*2;i++){const a=Math.PI*i/n,rr=i%2?r*.7:r;d+=(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1)}
+  return aP(d+'Z',col)+(txt?aT(x,y+size*.36,txt,size):'');
+}
+function bubble(x,y,w,h,txt,tx,size){
+  size=size||13;
+  return aP(`M${x+10} ${y} H${x+w-10} Q${x+w} ${y} ${x+w} ${y+10} V${y+h-10} Q${x+w} ${y+h} ${x+w-10} ${y+h} H${tx+14} L${tx} ${y+h+14} L${tx+2} ${y+h} H${x+10} Q${x} ${y+h} ${x} ${y+h-10} V${y+10} Q${x} ${y} ${x+10} ${y} Z`,'#fff')
+   +`<text x="${x+w/2}" y="${y+h/2+size*.36}" font-family="'Comic Neue','Comic Sans MS',sans-serif" font-weight="700" font-size="${size}" fill="${INK}" text-anchor="middle">${txt}</text>`;
+}
+function box(x,y,w,h,col){col=col||'#E9B872';return aR(x,y,w,h,col,3)+aL(`M${x+w/2} ${y} V${y+h*.45}`,INK,3)}
+function person(x,y,col,s,sk){s=s||1;
+  return `<g transform="translate(${x} ${y}) scale(${s})">${aP('M-11 0 L-11 -20 Q-11 -29 0 -29 Q11 -29 11 -20 L11 0 Z',col)}${aC(0,-39,10,sk||SKIN[0])}<circle cx="-3.5" cy="-40" r="1.6" fill="${INK}"/><circle cx="3.5" cy="-40" r="1.6" fill="${INK}"/>${aL('M-3 -35 Q0 -33 3 -35',INK,2)}</g>`;
+}
+function truck(x,y,col){
+  return `<g transform="translate(${x} ${y})">${aR(0,-52,72,42,col,4)}${aP('M72 -38 L92 -38 L104 -24 L104 -10 L72 -10 Z','#fff')}${aP('M78 -33 L90 -33 L97 -24 L78 -24 Z','#BDEBFF')}${aC(18,-8,9,'#444')}${aC(86,-8,9,'#444')}<circle cx="18" cy="-8" r="2.5" fill="#fff"/><circle cx="86" cy="-8" r="2.5" fill="#fff"/></g>`;
+}
+function factory(x,y,col,s){s=s||1;
+  return `<g transform="translate(${x} ${y}) scale(${s})">${aR(84,-78,14,40,'#B0B0B0',2)}${aP('M0 0 L0 -58 L26 -40 L26 -58 L52 -40 L52 -58 L78 -40 L110 -40 L110 0 Z',col)}${aR(12,-28,14,12,'#FFF3C4',2)}${aR(34,-28,14,12,'#FFF3C4',2)}</g>`;
+}
+function shelf(x,y,w,h){return aR(x,y,w,h,'#F6E3B4',3)+aL(`M${x} ${y+h/3} H${x+w} M${x} ${y+2*h/3} H${x+w}`,INK,3)}
+function sceneWrap(bg,inner){
+  return `<svg class="scene" viewBox="0 0 320 180" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="320" height="180" fill="${bg}"/><g filter="url(#wob)">${inner}</g></svg>`;
+}
+const dots=(col)=>{let s='';for(let y=10;y<180;y+=18)for(let x=(y/18%2?19:10);x<320;x+=18)s+=`<circle cx="${x}" cy="${y}" r="2.2" fill="${col}"/>`;return s};
+
+/* ---------- 12 Szenen ---------- */
+function sceneOld(r){
+  const Y='#FFD23F',RD='#FF5D5D',TE='#19B5A5',BL='#3D8BFD',PK='#FF7EB6',PU='#9B6BFF';
+  if(r===1)return sceneWrap('#BDEBFF',
+    aC(286,28,15,Y)+aL('M286 4 V9 M262 28 H267 M269 11 L273 15 M303 11 L299 15',INK,3)
+    +aR(0,150,320,32,'#D8DEE4',0)
+    +aC(213,16,9,'#fff')+aC(229,8,7,'#fff')+aR(192,30,20,56,'#B0B0B0',2)+aL('M192 42 H212',INK,3)
+    +aP('M12 150 L12 86 L52 60 L52 86 L92 60 L92 86 L132 60 L132 86 L172 60 L172 86 L226 86 L226 150 Z','#fff')
+    +aP('M20 84 L48 66 L48 84 Z','#D6F3FF')+aP('M60 84 L88 66 L88 84 Z','#D6F3FF')+aP('M100 84 L128 66 L128 84 Z','#D6F3FF')+aP('M140 84 L168 66 L168 84 Z','#D6F3FF')
+    +aR(22,93,146,23,Y,4)+aT(95,111,'TULIP BIKES',18)
+    +aR(22,124,22,17,'#D6F3FF',3)+aR(52,124,22,17,'#D6F3FF',3)+aR(82,124,22,17,'#D6F3FF',3)
+    +aR(118,122,54,28,TE,2)+aL('M118 131 H172 M118 140 H172',INK,2.4)
+    +aR(184,98,30,18,'#D6F3FF',3)+bike(200,150,.5,PK)
+    +`<g transform="translate(234 150) scale(.8)">${truck(0,0,RD)}</g>`+box(240,92,22,16)+box(266,90,24,18,'#D9A074'));
+  if(r===2)return sceneWrap('#FFF3C4',dots('#FFE08A')
+    +shelf(26,34,120,112)+box(36,48,26,22)+box(70,44,30,26,'#D9A074')+box(108,50,26,20)+box(40,86,34,22,'#D9A074')+box(92,84,28,24)+box(52,120,30,24)+box(98,122,34,22,'#D9A074')
+    +aR(170,146,140,8,'#B67B52',2)+aP('M196 100 L202 146 L246 146 L252 100 Z','#fff')+aL('M252 108 Q272 110 265 126 Q260 133 249 131',INK,3)
+    +aL('M214 90 q-7 -8 0 -15 q7 -8 0 -15 M232 90 q-7 -8 0 -15 q7 -8 0 -15',INK,3)
+    +aT(284,66,'Zzz',26,BL));
+  if(r===3)return sceneWrap('#FFD6E8',dots('#FFB8D6')
+    +aR(112,14,96,154,'#2B2B2B',12)+aR(120,26,80,124,'#fff',4)+bike(160,104,.85,TE)+aP('M150 116 L150 138 L170 127 Z',RD)
+    +heart(72,60,1.5,RD)+heart(52,118,1,PK)+heart(248,96,1.3,RD)+heart(236,150,.9,PK)+heart(86,150,.8,RD)
+    +burst(262,46,34,Y,'200K',19));
+  if(r===4)return sceneWrap(Y,dots('#FFB800')
+    +aR(98,44,124,84,'#2B2B2B',6)+aR(106,52,108,68,'#fff',2)+aP('M80 128 H240 L250 142 H70 Z','#B0B0B0')
+    +burst(160,86,54,RD,'BOOM!',26)
+    +`<g transform="rotate(-18 48 50)">${box(30,36,36,28)}</g><g transform="rotate(14 276 58)">${box(258,44,36,28,'#D9A074')}</g><g transform="rotate(10 52 132)">${box(36,120,30,24,'#D9A074')}</g><g transform="rotate(-12 280 130)">${box(264,118,32,26)}</g>`
+    +heart(84,30,1,PK)+heart(236,26,1.1,'#fff')+aR(92,150,136,24,'#fff',5)+aT(160,168,'#TULIPFIEBER',17));
+  if(r===5)return sceneWrap('#D6F3FF',
+    aR(0,150,320,32,'#C9D6DF',0)+aR(262,70,58,80,'#fff',3)+aR(274,98,30,52,TE,3)+aR(266,46,50,20,Y,3)+aT(291,61,'TULIP',14)
+    +person(232,150,RD,1.15)+person(194,150,BL,1.1,SKIN[2])+person(156,150,Y,1.05,SKIN[1])+person(118,150,PU,1,SKIN[3])+person(82,150,TE,.95)+person(48,150,PK,.9,SKIN[2])+person(18,150,'#fff',.85,SKIN[1])
+    +bubble(40,18,170,34,'Wo bleibt mein Rad?',150,15));
+  if(r===6)return sceneWrap('#E8E3FF',dots('#D3CCFF')
+    +aR(112,14,96,154,'#2B2B2B',12)+aR(120,26,80,124,'#fff',4)
+    +aC(160,112,20,'#fff')+`<circle cx="160" cy="112" r="2.6" fill="${INK}"/>`+aL('M160 112 V68',INK,8)+aL('M160 112 V68',PU,4)+aL('M148 66 H172',INK,4)
+    +heart(70,70,1.1,'#C9C9C9')+heart(88,128,.8,'#C9C9C9')+heart(54,150,.7,PK)
+    +aL('M256 40 V112 M240 96 L256 114 L272 96',INK,9)+aL('M256 40 V112 M240 96 L256 114 L272 96',RD,4.5)
+    +aT(256,146,'MEH.',24));
+  if(r===7)return sceneWrap('#FFF3C4',dots('#FFE08A')
+    +aR(62,48,180,108,'#fff',5)+aL('M62 52 L152 112 L242 52',INK,3)+aL('M62 154 L122 100 M242 154 L182 100',INK,3)
+    +aP('M232 16 L270 82 L194 82 Z',Y)+aT(232,72,'!',40)
+    +bubble(20,10,112,30,'«evtl.»',96,15));
+  if(r===8)return sceneWrap('#DDE3EA',
+    aR(0,150,320,32,'#C2CAD3',0)+factory(176,150,'#AEB8C2',1.1)
+    +aP('M160 60 Q170 44 188 52 Q200 38 216 50 Q236 46 236 62 Q236 74 220 74 H172 Q158 74 160 60 Z','#fff')
+    +aP('M30 74 Q40 60 56 66 Q66 54 80 64 Q96 62 96 76 Q96 86 82 86 H42 Q28 86 30 74 Z','#fff')
+    +aT(128,74,'?',40,BL)+aT(262,42,'?',30,BL)+aT(112,126,'?',24,BL)
+    +aP('M34 132 Q28 112 46 106 L58 116 L52 124 Q50 132 58 140 L50 150 Q38 146 34 132 Z','#2B2B2B')+bubble(60,112,70,28,'. . .',70,16)
+    +aT(60,170,'TUUT... TUUT...',14,'#6C757D'));
+  if(r===9)return sceneWrap('#FFD0CC',dots('#FFB3AD')
+    +aR(0,150,320,32,'#D9A39E',0)+factory(40,150,'#C9C9C9',1.5)
+    +aR(92,96,84,54,'#8D99A6',2)+aL('M106 96 V150 M120 96 V150 M134 96 V150 M148 96 V150 M162 96 V150',INK,3)
+    +aR(122,116,24,20,Y,3)+aL('M127 116 V108 Q134 98 141 108 V116',INK,3.4)
+    +burst(258,60,42,RD,'ZU!',30));
+  if(r===10)return sceneWrap('#EFEFEF',
+    aR(0,154,320,28,'#D8D8D8',0)+aR(48,26,206,128,'#F6E3B4',3)+aL('M48 68 H254 M48 110 H254',INK,3)
+    +box(206,126,32,26,'#D9A074')
+    +aL('M48 26 L96 26 M48 26 L48 64 M48 26 L86 58 M48 26 L70 62 M48 26 L92 40 M60 26 Q64 40 48 42 M76 26 Q80 50 48 54 M90 27 Q92 60 50 64',INK,1.8)
+    +aL('M150 68 V88',INK,1.8)+`<circle cx="150" cy="92" r="5" fill="${INK}"/>`+aL('M145 90 L139 86 M145 94 L139 98 M155 90 L161 86 M155 94 L161 98',INK,1.8)
+    +aL('M276 140 q-10 -12 2 -18 q14 -4 14 8 q0 12 -12 12 q-10 -2 -6 -10 q4 -6 10 -2',INK,2.4)
+    +aT(116,146,'NIX DA.',20,'#8D8D8D'));
+  if(r===11)return sceneWrap('#3B3B58',
+    burst(160,96,84,'#55557A',null,0,14)+aC(160,96,46,'#FFE98A')+aC(160,96,30,'#FFF8D6')
+    +`<g transform="translate(138 112) scale(.42)">${truck(0,0,TE)}</g>`
+    +aP('M0 180 L0 60 Q0 0 80 0 L240 0 Q320 0 320 60 L320 180 L262 180 L262 86 Q262 36 160 36 Q58 36 58 86 L58 180 Z','#26263A')
+    +bubble(176,8,132,30,'Nächste Woche!',214,14));
+  return sceneWrap('#C9F7D9',dots('#A6ECC0')
+    +aR(0,146,320,36,'#8D99A6',0)+aL('M10 164 H50 M80 164 H120 M150 164 H190 M220 164 H260 M290 164 H316','#fff',4)
+    +aL('M20 92 H74 M8 112 H66 M26 132 H70',INK,3.4)
+    +`<g transform="translate(92 148) scale(1.25)">${truck(0,0,TE)}</g>`+box(102,62,34,24)+box(140,58,34,28,'#D9A074')
+    +burst(268,44,42,Y,'TÜÜT!',22)+heart(232,112,.9,RD));
+}
+
+const SCENE_OLD={shop:1,calm:2,viral:3,boom:4,queue:5,unicycle:6,mail:7,silence:8,closed:9,empty:10,tunnel:11,truck:12};
+function scene(key){
+  if(SCENE_OLD[key])return sceneOld(SCENE_OLD[key]);
+  const Y='#FFD23F',RD='#FF5D5D',TE='#19B5A5',BL='#3D8BFD',PK='#FF7EB6',PU='#9B6BFF';
+  if(key==='trend')return sceneWrap('#D9F7E4',dots('#BDEFD0')
+    +aL('M40 22 V150 H296',INK,3.4)+aR(60,122,30,28,TE,3)+aR(104,104,30,46,TE,3)+aR(148,84,30,66,TE,3)+aR(192,62,30,88,TE,3)+aR(236,38,30,112,TE,3)
+    +aL('M58 110 L262 22',INK,9)+aL('M58 110 L262 22',RD,4.5)+aP('M246 14 L272 16 L262 40 Z',RD));
+  if(key==='rival')return sceneWrap('#FFE3C4',dots('#FFD3A1')
+    +aR(0,150,320,32,'#E9C79A',0)+aR(40,62,150,88,'#fff',3)+aP('M32 62 L198 62 L188 88 L42 88 Z',Y)+aL('M64 62 L68 88 M96 62 L98 88 M128 62 L128 88 M160 62 L158 88',INK,3)
+    +aR(54,30,122,26,INK,4)+aT(115,49,'BLITZ-BIKES',17,Y)+aR(58,98,56,38,'#D6F3FF',3)+aR(130,100,40,50,PU,3)
+    +aP('M154 104 L142 126 L150 126 L146 144 L160 120 L152 120 Z',Y)+burst(256,72,52,RD,'-30%',28));
+  if(key==='contract')return sceneWrap('#E3ECFF',dots('#CBDAFF')
+    +`<g transform="rotate(-5 160 92)">${aR(92,16,140,152,'#fff',4)}${aL('M110 46 H214 M110 64 H214 M110 82 H190',INK,3)}${aL('M112 126 q8 -18 14 0 q6 14 12 -4 q6 -12 14 4 q8 10 18 -6',BL,3.4)}${aL('M110 140 H200',INK,2.4)}</g>`
+    +burst(214,124,22,RD,null,0,10)+aP('M252 34 L268 50 L222 106 L204 112 L208 94 Z',Y)+aL('M208 94 L222 106',INK,3)+burst(52,48,38,Y,'DEAL!',17));
+  if(key==='customs')return sceneWrap('#D6F3FF',
+    aR(0,150,320,32,'#B9C4CE',0)+`<g transform="translate(14 150)">${truck(0,0,TE)}</g>`
+    +aR(168,84,16,66,'#8D99A6',3)+aP('M172 88 L312 64 L314 78 L174 102 Z','#fff')+aP('M196 84 L220 80 L222 94 L198 98 Z',RD)+aP('M244 76 L268 72 L270 86 L246 90 Z',RD)+aP('M292 68 L312 64 L314 78 L294 82 Z',RD)
+    +aR(196,22,84,32,Y,4)+aT(238,45,'ZOLL',22)+aT(70,60,'Zzz',24,BL));
+  if(key==='broken')return sceneWrap('#FFE9B8',dots('#FFD98A')
+    +aR(104,62,124,92,'#E9B872',4)+aL('M166 62 V96',INK,3)+aL('M150 62 L164 88 L148 104 L168 128 L156 154',INK,3.6)
+    +`<g transform="rotate(-24 196 96)">${aR(174,88,46,17,'#F7C9A8',8)}${aL('M190 92 V101 M204 92 V101',INK,2)}</g>`
+    +aP('M58 26 L94 88 L22 88 Z',Y)+aT(58,80,'!',38)+burst(268,46,42,RD,'ZURÜCK!',13));
+  if(key==='flu')return sceneWrap('#E8F6FF',dots('#CFEAFB')
+    +aR(0,150,320,32,'#C9D6DF',0)+person(120,150,TE,2.3)+`<circle cx="120" cy="66" r="7" fill="${RD}"/>`+aP('M96 76 L146 70 L150 92 L100 96 Z','#fff')
+    +aR(226,36,18,88,'#fff',9)+aC(235,130,16,RD)+aL('M235 124 V64',RD,7)+aL('M250 56 H258 M250 74 H258 M250 92 H258',INK,2.6)
+    +burst(52,44,40,Y,'HATSCHI!',13));
+  if(key==='water')return sceneWrap('#DFF3FF',
+    shelf(56,24,208,112)+box(70,34,30,24)+box(112,32,34,26,'#D9A074')+box(196,36,30,22)+box(84,72,34,24,'#D9A074')+box(160,70,36,26)
+    +aP('M0 138 q20 -14 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V180 H0 Z','#7FD4FF')
+    +aP('M28 30 Q38 46 33 52 Q28 57 23 52 Q18 46 28 30 Z','#7FD4FF')+aP('M292 52 Q300 66 296 71 Q292 75 288 71 Q284 66 292 52 Z','#7FD4FF')+aP('M300 14 Q307 26 303 30 Q300 33 297 30 Q293 26 300 14 Z','#7FD4FF')
+    +aT(160,170,'PLATSCH!',18,'#1F6FD1'));
+  if(key==='fair')return sceneWrap('#FFF3C4',dots('#FFE08A')
+    +aR(0,150,320,32,'#B8E6A3',0)+aR(74,90,172,60,'#fff',3)+aP('M52 92 L160 34 L268 92 Z',RD)+aL('M106 63 L96 92 M160 34 V92 M214 63 L224 92',INK,3)
+    +aL('M160 34 V14',INK,3)+aP('M160 14 L186 21 L160 29 Z',TE)+aR(98,98,124,20,Y,3)+aT(160,113,'VELO-MESSE',14)+aP('M140 150 L160 122 L180 150 Z','#3B3B58')
+    +bike(38,150,.75,TE)+bike(288,150,.75,PU)+aL('M286 96 Q282 76 290 62',INK,2)+aC(292,50,13,PK)+aL('M30 96 Q34 76 26 60',INK,2)+aC(24,48,13,BL));
+  return sceneWrap('#FFE0E0',dots('#FFC9C9')
+    +aR(0,150,320,32,'#D9B4B4',0)+box(168,86,84,64)+aC(270,64,32,RD)+aR(250,56,40,16,'#fff',3)
+    +person(96,150,BL,1.3)+aL('M118 128 V52',INK,5)+aR(78,16,84,42,'#fff',4)+aT(120,45,'STREIK',18,RD));
+}
+
+/* ---------- Icons für Reaktionskarten ---------- */
+function cardIcon(id){
+  const Y='#FFD23F',RD='#FF5D5D',TE='#19B5A5',BL='#3D8BFD',PK='#FF7EB6';
+  const w=i=>`<svg class="cicon" viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#wob)">${i}</g></svg>`;
+  switch(id){
+    case 'shift':return w(aP('M8 10 Q24 2 40 10 L24 44 Z',Y)+aP('M8 10 Q24 2 40 10 L37 16 Q24 9 11 16 Z','#D9A074')+aC(21,20,3.4,RD)+aC(28,26,3.4,RD)+aC(23,32,3,RD));
+    case 'turbo':return w(aP('M28 3 L10 27 L22 27 L18 45 L38 19 L26 19 Z',Y));
+    case 'prio':return w(aR(4,28,12,12,'#E9B872',2)+aR(18,28,12,12,'#E9B872',2)+aP('M6 16 H30 V8 L44 20 L30 32 V24 H6 Z',TE));
+    case 'pre':return w(aR(5,30,38,13,'#E9B872',2)+aC(15,20,8,'#fff')+aC(33,20,8,'#fff')+aL('M15 20 L24 20 L21 10 Z M21 10 L31 10 L33 20',INK,3));
+    case 'express':return w(aP('M12 30 Q12 12 24 12 Q36 12 36 30 Z',BL)+aR(7,30,34,10,'#fff',3)+aL('M24 3 V8 M8 9 L12 13 M40 9 L36 13',INK,3));
+    case 'hoard':return w(box(14,6,20,14)+box(4,22,20,16,'#D9A074')+box(24,22,20,16)+aL('M2 42 H46',INK,3));
+    case 'call':return w(aP('M9 8 Q4 22 14 34 Q24 44 40 40 L42 31 L33 27 L29 32 Q20 28 17 19 L22 15 L18 6 Z',TE)+aL('M32 6 Q41 8 42 17 M32 13 Q36 14 36 18',INK,3));
+    case 'ret':return w(box(12,22,26,20)+aL('M36 14 Q30 4 20 6 Q10 9 11 18',INK,7)+aL('M36 14 Q30 4 20 6 Q10 9 11 18',RD,3.4)+aP('M4 13 L12 22 L19 12 Z',RD));
+    case 'honest':return w(aP('M6 20 L6 30 L16 30 L36 42 L36 8 L16 20 Z',PK)+aL('M41 18 L45 15 M41 25 H46 M41 32 L45 35',INK,3)+aR(11,30,8,12,'#fff',2));
+    case 'stop':return w(aC(24,24,19,RD)+aR(10,20,28,8,'#fff',2));
+    case 'flash':return w(aP('M6 6 H26 L44 24 L26 42 L6 22 Z',Y)+aC(14,14,3.4,'#fff')+aL('M20 32 L32 18',INK,3)+aC(21,21,2.6,'#fff')+aC(31,30,2.6,'#fff'));
+    default:return w(aR(8,20,32,22,PK,3)+aR(5,13,38,9,'#fff',3)+aL('M24 13 V42',INK,3)+aL('M24 13 Q14 2 12 10 Q13 14 24 13 Q35 14 36 10 Q34 2 24 13',INK,3));
+  }
+}
+
+/* ===== UI Teil 1: Helfer, Handy-Karte, Start, CODP-Erklärung, Team ===== */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=new Intl.NumberFormat('de-CH');
+const f0=x=>nf.format(Math.round(x));
+const f1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
+const kc=x=>(x<0?'− ':'')+'CHF '+f0(Math.abs(x)/1000)+'k';
+const sk=x=>(x<0?'−':'+')+f0(Math.abs(x)/1000)+'k';
+const money=x=>Math.abs(x)<10000?(x<0?'− ':'')+'CHF '+f0(Math.abs(x)):kc(x);
+const ltx=d=>d%7===0?`${d/7} Wo.`:`${d} T`;
+const pc=x=>String(Math.round(x*10)/10).replace('.',',');
+const wk=n=>n===1?'1 Woche':n+' Wochen';
+const ARTIFACT_URL='https://claude.ai/artifact/KcTZmdb4bZvTzEaK96m87V';
+const STORE='tulipKarte';
+
+let G=null,TEAM=null,SC=null,RULES=null,OPTS=null,GOAL=null,MODE='game';
+const UI={screen:'title',withMid:true,code:null,link:'',dec:{},pick:null,used:{},runs:[],showRound:1,peek:null,peekOpen:false,rules:false,cf:null,copied:false};
+const CARD={code:null,role:null,err:''};
+
+const TULIP='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 30V15" stroke="#151515" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M8 4c0 7 2 11 8 12 6-1 8-5 8-12-3 1-5 3-8 3S11 5 8 4z" fill="#FF7EB6" stroke="#151515" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 23c3-1 5-3 6-5" stroke="#151515" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>';
+const LOCK=o=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${o?'M8 11V7a4 4 0 0 1 7.6-1.8':'M8 11V7a4 4 0 0 1 8 0v4'}" fill="none" stroke="#151515" stroke-width="2.6" stroke-linecap="round"/><rect x="4" y="11" width="16" height="11" rx="2.5" fill="${o?'#fff':'#151515'}" stroke="#151515" stroke-width="2.6"/></svg>`;
+
+function teamFor(code){const r=mulberry32(code*7919+13),t={};for(const k of ROLES)t[k]=CHARS[k][Math.floor(r()*CHARS[k].length)];return t}
+function rulesFor(team){return mergeRules(ROLES.map(k=>team[k].rules))}
+function newCode(){return UI.withMid?1000+Math.floor(Math.random()*4500):5500+Math.floor(Math.random()*4500)}
+function setCode(c){UI.code=c;TEAM=teamFor(c);RULES=rulesFor(TEAM);SC=makeScenario(c,UI.withMid);OPTS={withMid:UI.withMid,sc:SC,rules:RULES,seed:c};GOAL=null}
+const isWin=r=>CFG.windows.includes(r);
+const nextWin=r=>CFG.windows.find(w=>w>r)||null;
+function portrait(role,ch,mood){return `<span class="portrait bg-${role}">${face(ch,mood)}</span>`}
+const cashTarget=()=>CFG.startCash+GOAL.goal;
+function ampel(cash){return cash<CFG.startCash?'red':cash>=cashTarget()?'green':'yellow'}
+function weekAmpel(p){return p<0?'red':p>=GOAL.goal/CFG.rounds?'green':'yellow'}
+
+function baseLink(){
+  if(UI.link)return UI.link.split('#')[0];
+  let framed=true;try{framed=window.self!==window.top}catch(e){}
+  if(!framed&&/^https?:$/.test(location.protocol))return location.href.split('#')[0];
+  return ARTIFACT_URL;
+}
+function joinLink(){return baseLink()+'#karte-'+UI.code}
+function qrSvg(text){
+  try{if(typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:5,margin:15,scalable:true})}catch(e){return ''}
+}
+function parseHash(){const m=/^#?karte(?:-(\d{4}))?$/.exec(location.hash||'');return m?{code:m[1]?+m[1]:null}:null}
+function loadCard(){try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s&&s.code&&ROLES.includes(s.role))return s}catch(e){}return null}
+function saveCard(){try{if(CARD.code&&CARD.role)localStorage.setItem(STORE,JSON.stringify({code:CARD.code,role:CARD.role}));else localStorage.removeItem(STORE)}catch(e){}}
+
+/* ---------- Reaktionskarte (Anzeige) ---------- */
+function rcardStatic(id,rules){
+  const c=CARDS[id];
+  return `<div class="rcard"><div class="hd">${cardIcon(id)}<h4>${c.name}</h4></div><div class="fl">${esc(c.flavor)}</div><div class="ef">${esc(c.effect)}</div><div class="pr">Preis: ${esc(cardPrice(rules,id))}</div><div class="pr mute">Tipp: ${esc(c.tip)}</div></div>`;
+}
+
+/* ---------- Charakterkarte ---------- */
+function charCard(role,ch,rules,n){
+  return `<div class="ccard">
+    <div class="top">${portrait(role,ch,'happy')}<div><span class="rolechip bg-${role}">${ROLE[role].n}</span><h2>${esc(ch.name)}</h2><div><b>${ch.age} Jahre, ${esc(ch.title)}</b></div></div></div>
+    <p>${esc(ch.bio)}</p>
+    <div class="quote">«${esc(ch.quote)}»</div>
+    <div class="goal"><span class="eyebrow">Dein geheimes Ziel</span><p style="margin-top:6px"><b>${esc(ch.goal(n))}</b></p><p class="small" style="margin-top:6px">Verrate es niemandem. Das Team gewinnt nur, wenn die Kasse stimmt <b>und</b> mindestens zwei von drei Zielen erreicht sind.</p></div>
+    <div><h3>Das bringst du ins Team</h3><p class="small" style="margin:4px 0 8px">Diese zwei Regeln gelten im ganzen Spiel. Alle im Team sehen sie.</p>
+      <div class="pm"><div class="p"><i>+</i><span><b>Stärke:</b> ${esc(ch.plus)}</span></div><div class="m"><i>–</i><span><b>Schwäche:</b> ${esc(ch.minus)}</span></div></div></div>
+    <div><h3>Deine 3 Reaktionskarten</h3><p class="small" style="margin:4px 0 10px">Jede Karte kann nur einmal gespielt werden. Pro Woche darf das Team nur eine Karte spielen. Ohne gut gesetzte Karten ist Tildas Ziel kaum zu schaffen.</p><div class="rcards">${ch.hand.map(id=>rcardStatic(id,rules)).join('')}</div></div>
+    <div class="todo"><b>So spielst du ${esc(ch.name.split(' ')[0])}</b><ol><li>Rede am gemeinsamen Bildschirm mit. Vertritt dein Ziel.</li><li>Sag nicht, was dein Ziel ist.</li><li>Schlag deine Karten vor, wenn der Moment passt.</li><li>Lass diese Seite offen. So kannst du jederzeit nachschauen.</li></ol></div>
+  </div>`;
+}
+
+/* ---------- Handy: Karte holen ---------- */
+function cardMode(){
+  const head=`<div class="rail"><div class="brand">${TULIP}<span>Tulip Bikes</span></div><span class="codechip">${CARD.code?'Code '+CARD.code:'Deine Karte'}</span></div>`;
+  if(!CARD.code)return head+`<section class="panel" style="display:grid;gap:14px"><span class="eyebrow yellow" style="justify-self:start">Schritt 1 von 2</span><h2>Gib den Spielcode ein</h2>
+    <p>Der Code steht gross auf dem gemeinsamen Bildschirm. Er hat 4 Ziffern.</p>
+    <input type="tel" id="codein" inputmode="numeric" maxlength="4" placeholder="z. B. 4827" autocomplete="off" aria-label="Spielcode">
+    ${CARD.err?`<p style="color:var(--red);font-weight:700">${esc(CARD.err)}</p>`:''}
+    <button class="btn" data-act="c-code">Weiter</button></section>
+    <p class="small" style="text-align:center"><button class="linkbtn" data-act="c-home">Ich will das Spiel starten, nicht mitspielen</button></p>`;
+  if(!CARD.role)return head+`<section class="panel" style="display:grid;gap:14px"><span class="eyebrow yellow" style="justify-self:start">Schritt 2 von 2</span><h2>Welche Rolle spielst du?</h2>
+    <p>Einigt euch im Team: Jede Rolle wird einmal vergeben. Tippe dann auf deine Rolle.</p>
+    ${ROLES.map(k=>`<button class="btn bg-${k}" data-act="c-role" data-v="${k}" style="text-align:left">${ROLE[k].n}<span style="display:block;font:700 14px var(--f-body);letter-spacing:0;margin-top:4px">${ROLE[k].wants}</span></button>`).join('')}
+    <p class="small">Code ${CARD.code}, <button class="linkbtn" data-act="c-reset">Code ändern</button></p></section>`;
+  const team=teamFor(CARD.code),ch=team[CARD.role];
+  return head+`<section class="panel">${charCard(CARD.role,ch,rulesFor(team),modeOf(CARD.code)?3:2)}</section>
+    <p class="small" style="text-align:center"><button class="linkbtn" data-act="c-reset">Andere Rolle oder anderer Code</button></p>`;
+}
+
+/* ---------- Kopfleiste ---------- */
+function rail(){
+  const pre=['title','codp','team'].includes(UI.screen),cur=pre?0:UI.showRound,end=UI.screen==='end';
+  let p='';
+  for(let r=1;r<=CFG.rounds;r++)p+=`<span class="pill ${isWin(r)?'win':''} ${r<cur||end?'done':''} ${r===cur&&!end?'cur':''}" title="Woche ${r}${isWin(r)?': CODP-Fenster':''}">${r}</span>`;
+  const cash=G?`<span class="codechip cash a-${ampel(G.cash)}" title="Tildas Ziel: ${kc(cashTarget())}">Kasse ${kc(G.cash)}, Ziel ${kc(cashTarget())}</span>`:'';
+  return `<div class="rail"><div class="brand">${TULIP}<span>Tulip Bikes</span></div><div class="railr"><div class="pills" aria-label="Wochen. Gelb: CODP-Fenster.">${p}</div>${cash}${UI.code&&G?`<span class="codechip">Code ${UI.code}</span>`:''}<button class="btn sec" data-act="rules">Regeln</button></div></div>`;
+}
+
+/* ---------- Start ---------- */
+function title(){
+  return `<section class="cover"><div style="display:grid;gap:16px;justify-items:start">
+      <h1>Custom <span>oder</span> Stock?</h1>
+      <p class="lead">Ihr führt Tulip Bikes. Die Firma produziert Rennräder und verkauft sie online. Zwölf Wochen lang liegt alles in eurer Hand, in der Kasse sind CHF 30k. Kunden, Lieferanten und drei Kolleginnen und Kollegen mit eigenem Kopf machen es euch nicht leicht.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn big" data-act="to-codp">Spiel starten</button><button class="btn sec" data-act="c-open" style="align-self:center">Ich spiele mit: Karte holen</button></div>
+    </div><div>${scene('shop')}</div></section>
+  <div class="cols">
+    <section class="panel"><h3>Darum geht es</h3><ol class="steps" style="margin-top:12px">
+      <li><span>Ihr entscheidet pro Produktlinie: Produzieren wir <b>auf Vorrat</b> oder erst <b>nach der Bestellung</b>?</span></li>
+      <li><span>Jede Woche passiert etwas. Jedes Spiel erzählt eine <b>andere Geschichte</b>.</span></li>
+      <li><span>Ihr reagiert darauf: mit mehr oder weniger Vorrat und mit <b>Reaktionskarten</b>.</span></li>
+      <li><span>Jede Person spielt eine Figur mit einem <b>geheimen Ziel</b> und eigenen Regeln.</span></li>
+      <li><span>Am Schluss zählt die <b>Kasse</b>. Ist sie leer, ist Tulip pleite.</span></li></ol></section>
+    <section class="panel"><h3>Das braucht ihr</h3><ul class="plain" style="margin-top:12px">
+      <li><b>3 Personen</b> oder 3 kleine Gruppen: Sales, Operations, Einkauf.</li>
+      <li><b>Einen Bildschirm</b> für alle. Hier läuft das Spiel.</li>
+      <li><b>Ein Handy pro Person</b> für die geheime Karte.</li>
+      <li>Etwa <b>45 Minuten</b> plus Auswertung.</li></ul>
+      <div style="margin-top:14px"><b>Wie viele Produktlinien?</b><div class="choice" role="group" style="margin-top:6px">
+        <button data-act="mid" data-v="1" aria-pressed="${UI.withMid}">Drei Linien<small>Basic, Performance, Custom</small></button>
+        <button data-act="mid" data-v="0" aria-pressed="${!UI.withMid}">Zwei Linien<small>Basic und Custom</small></button></div><p class="small" style="margin-top:8px">Zwei Linien sind einfacher zu spielen.</p></div></section>
+  </div>`;
+}
+
+/* ---------- CODP erklärt ---------- */
+function pipeHTML(pos){
+  return `<div class="pipe">${NODES.map((n,i)=>`<div class="node ${i<pos?'push':''}">${n}</div>`).join('')}<div class="cut l${pos}" style="left:${pos*20}%"><span>CODP</span></div></div>`;
+}
+function lineTable(){
+  const rows=(UI.withMid?['entry','mid','prem']:['entry','prem']).map(id=>{const c=CFG.lines[id];
+    return `<tr><td><b>${c.name}</b></td><td class="n">${ltx(c.lt[0])}</td><td class="n">${ltx(c.lt[1])}</td><td class="n">${ltx(c.lt[2])}</td><td class="n"><b>${ltx(Math.max(...c.lt))}</b></td><td class="n">${c.base}</td><td class="n">CHF ${f0(c.margin)}</td></tr>`}).join('');
+  return `<div class="scroll"><table class="tbl"><thead><tr><th>Linie</th><th class="n">Rahmen</th><th class="n">Schaltgruppe</th><th class="n">Laufräder</th><th class="n">Langsamstes Teil</th><th class="n">Interessenten/Wo.</th><th class="n">Bringt pro Rad</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function stratPanels(){
+  return `<div class="strats">${['MTS','ATO','MTO'].map(k=>{const S=STRAT[k];
+    return `<section class="panel strat"><h3>${k}<small>${S.t}</small></h3>${pipeHTML(S.pos)}<p>${S.note}</p>
+      <div class="pc"><div class="f"><i>→</i><span><b>${S.fit}</b></span></div></div><details class="tipd"><summary>Vor- und Nachteile</summary><div class="pc" style="margin-top:6px"><div class="p"><i>+</i><span>${S.pro}</span></div><div class="c"><i>–</i><span>${S.con}</span></div></div></details></section>`}).join('')}</div>`;
+}
+function codpScreen(){
+  return `<section style="display:grid;gap:12px;justify-items:start"><span class="eyebrow">Bevor es losgeht</span><h2>Der CODP einfach erklärt</h2>
+    <p class="lead" style="max-width:none"><b>CODP</b> heisst «Customer Order Decoupling Point», auf Deutsch Kundenauftrags-Entkopplungspunkt. Bis zu diesem Punkt arbeitet Tulip <b>nach Prognose</b>. Ab diesem Punkt arbeitet Tulip nur noch <b>nach Kundenauftrag</b>.</p>
+    <div class="legend"><span><i style="background:var(--push)"></i>nach Prognose</span><span><i style="background:var(--pull)"></i>nach Kundenauftrag</span></div></section>
+  ${stratPanels()}
+  <div class="cols">
+    <section class="panel" style="background:var(--yellow)"><h3>Was jede Wahl kostet</h3><p style="margin-top:8px"><b>Lange Lieferzeit</b> kostet Kunden: Sie sehen die Lieferzeit und bestellen gar nicht erst.</p><p style="margin-top:6px"><b>Räder ab Stange</b> kosten Kunden, die etwas Eigenes wollen.</p><p style="margin-top:6px"><b>Lager</b> kostet pro Woche ${pc(100*CFG.hold)} % des Warenwerts. Fertigräder, die niemand will, werden zusätzlich abgeschrieben.</p></section>
+    <section class="panel"><h3>Die Kasse</h3><p style="margin-top:8px">Ihr startet mit <b>CHF 30k</b>. Chefin Tilda gibt euch ein Ziel für Woche 12.</p><p style="margin-top:6px"><b>Grün:</b> Ziel erreicht. <b>Gelb:</b> Kein Verlust, aber Ziel verfehlt. <b>Rot:</b> Verlust.</p><p style="margin-top:6px">Fällt die Kasse unter null, ist Tulip <b>pleite</b>. Dann endet das Spiel sofort.</p></section>
+    <section class="panel"><h3>Die Sperre</h3><p style="margin-top:8px">Den CODP könnt ihr nur in den <b>Wochen 1, 4, 7 und 10</b> ändern. Dazwischen ist er gesperrt.</p><p style="margin-top:6px">Eine Umstellung kostet <b>${kc(CFG.changeCost)}</b>. Darin ist eine Erstausstattung enthalten: Die Teile für das neue Lager kommen mit halber Lieferzeit.</p></section>
+  </div>
+  <section class="panel"><h3>Eure Produktlinien</h3><p style="margin:6px 0 10px">Jedes Rad braucht Rahmen, Schaltgruppe und Laufräder. Alle Teile werden gleichzeitig bestellt. Es zählt das langsamste. Für jedes Teil gibt es nur einen Lieferanten.</p>${lineTable()}</section>
+  <div class="bar"><div><span class="hint">Alles klar? Dann verteilt jetzt die Rollen.</span><button class="btn" data-act="to-team">Weiter</button></div></div>`;
+}
+
+/* ---------- Team aufstellen ---------- */
+function teamScreen(){
+  const digits=String(UI.code).split('').map(d=>`<span>${d}</span>`).join('');
+  return `<section style="display:grid;gap:10px;justify-items:start"><span class="eyebrow">Rollen verteilen</span><h2>Holt euch eure geheimen Karten</h2>
+    <p class="lead">Jede Person bekommt eine Figur mit geheimem Ziel, Stärke, Schwäche und drei Reaktionskarten.</p></section>
+  <div class="cols">
+    <section class="panel" style="display:grid;gap:14px;align-content:start"><h3>So geht's mit dem Code</h3>
+      <ol class="steps"><li><span>Verteilt die Rollen: <b>Sales</b>, <b>Operations</b>, <b>Einkauf</b>.</span></li>
+        <li><span>Öffnet das Spiel auf dem eigenen Handy und tippt auf <b>«Ich spiele mit: Karte holen»</b>.</span></li>
+        <li><span>Gebt den <b>Spielcode</b> ein und tippt auf eure Rolle.</span></li>
+        <li><span>Lest eure Karte still durch. <b>Das Ziel bleibt geheim!</b></span></li></ol>
+      <div><b>Euer Spielcode</b><div class="codebox" style="margin-top:8px">${digits}</div></div>
+      <p class="small">Der Code bestimmt die Figuren und die Geschichte. <button class="linkbtn" data-act="recode">Neuen Code würfeln</button></p></section>
+    <section class="panel" style="display:grid;gap:12px;align-content:start"><h3>Ohne Handy</h3><p>Eine Person schaut hin, die anderen drehen sich um.</p>
+      <div class="slots">${ROLES.map(k=>`<div class="slot"><span class="q bg-${k}">?</span><div><b>${ROLE[k].n}</b><div class="small">${ROLE[k].wants}</div></div><button class="btn sec" data-act="peek" data-v="${k}">Zeigen</button></div>`).join('')}</div></section>
+  </div>
+  <div class="bar"><div><span class="hint">Haben alle ihre Karte gelesen?</span><button class="btn" data-act="begin">Ja, los geht's!</button></div></div>`;
+}
+
+/* ---------- Overlays ---------- */
+function overlay(){
+  if(UI.peek){const role=UI.peek,ch=TEAM[role];
+    return `<div class="ovl"><div class="panel">${UI.peekOpen?charCard(role,ch,RULES,UI.withMid?3:2)+`<button class="btn" data-act="peek-close">Gelesen. Karte verdecken</button>`
+      :`<span class="eyebrow yellow" style="justify-self:start">Geheim</span><h2>Nur ${ROLE[role].n} schaut jetzt hin!</h2><p>Alle anderen drehen sich um. Tipp: Mach ein Foto der Karte.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" data-act="peek-open">Karte aufdecken</button><button class="btn sec" data-act="peek-close">Abbrechen</button></div>`}</div></div>`}
+  if(UI.rules)return `<div class="ovl"><div class="panel wide"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><h2>Regeln</h2><button class="btn sec" data-act="rules-close">Schliessen</button></div>
+    <ol class="steps"><li><span><b>Lesen:</b> Jede Woche beginnt mit Nachrichten. Dann sagt jede Figur ihre Meinung.</span></li>
+      <li><span><b>CODP:</b> Nur in den Wochen 1, 4, 7 und 10 wählbar (gelbe Wochen). Eine Umstellung kostet ${kc(CFG.changeCost)}, inklusive Erstausstattung mit halber Lieferzeit. In Woche 10 lohnt sie sich kaum noch.</span></li>
+      <li><span><b>Vorrat:</b> Jede Woche einstellbar. Mehr Vorrat schützt vor Engpässen, kostet aber jede Woche Lagerkosten. Der Betrag steht direkt beim Regler.</span></li>
+      <li><span><b>Reaktionskarte:</b> Höchstens eine pro Woche. Jede Karte kann nur einmal gespielt werden.</span></li>
+      <li><span><b>Auswertung:</b> Ihr seht Gewinn, Lieferzeit, verlorene Kunden, Lagerkosten und warum es so kam.</span></li>
+      <li><span><b>Sieg:</b> Gewonnen wird mit der Kasse und den geheimen Zielen. Bringt die Kasse auf Tildas Ziel <b>und</b> erreicht mindestens zwei von drei geheimen Zielen. Kasse unter null heisst pleite.</span></li>
+      <li><span><b>Figuren:</b> Gesicht und Balken zeigen, wie nah eine Figur in dieser Woche an ihrem Ziel war. Für den Sieg zählt nur, in wie vielen Wochen das Ziel erfüllt war.</span></li></ol>
+    <div class="legend"><span><i style="background:var(--push)"></i>nach Prognose</span><span><i style="background:var(--pull)"></i>nach Kundenauftrag</span></div>
+    ${stratPanels()}<h3>Eure Produktlinien</h3>${lineTable()}
+    <details class="more"><summary>Annahmen im Modell</summary><ul>
+      <li>Montage dauert 2 Tage, der Versand 3 Tage. Die Montage schafft 80 Räder pro Woche (bei zwei Linien 58).</li>
+      <li>Das Lager fasst 220 Räder (bei zwei Linien 150). 3 Teile zählen wie 1 Rad. Ist es voll, werden Bestellungen gekürzt.</li>
+      <li>Teilekosten Basic: Rahmen 400, Schaltgruppe 300, Laufräder 300 CHF. Aufpreise nach Tabelle 1 im Fall.</li>
+      <li>Deckungsbeitrag pro bestelltem Rad: Basic CHF ${f0(CFG.lines.entry.margin)}, Performance ${f0(CFG.lines.mid.margin)}, Custom ${f0(CFG.lines.prem.margin)}. Ab Fertiglager kommen CHF ${CFG.batchBonus} dazu (Serienmontage). Kunden zahlen bei der Bestellung. Springt ein Kunde ab, geht das Geld zurück.</li>
+      <li>Kosten pro Woche: Fixkosten ${kc(CFG.fixed[3])} (bei zwei Linien CHF ${pc(CFG.fixed[2]/1000)}k), Lager ${pc(100*CFG.hold)} % des gebundenen Kapitals, ${pc(100*CFG.writeoff)} % Abschreibung auf Fertigräder, die länger als gut eine Woche liegen, CHF ${CFG.cancelCost} pro abgesprungenem Kunden.</li>
+      <li>Interessenten sehen, wie lange die Bestellungen der Vorwoche brauchen. Über 3,5 Tagen (Basic), 5,5 Tagen (Performance) oder 28 Tagen (Custom) bestellen pro Tag 20, 6 oder 4 % weniger. Mindestens jeder Zehnte bestellt immer.</li>
+      <li>Performance: Nur jedes zweite Fertigrad passt zum Wunsch. Custom: nur jedes zehnte, und nur jeder zweite Lager-Rahmen. Bei MTS gehen 7 von 10 Kunden, deren Wunschrad nicht im Lager steht.</li>
+      <li>Verlorene Kunden kosten nichts direkt. «Entgangene Marge» zeigt, was sie gebracht hätten.</li>
+      <li>Die Nachfrage schwankt von Tag zu Tag um bis zu 10 %. Über die Woche gleicht sich das aus. Die Prognose hinkt dem Markt eine Woche hinterher.</li>
+      <li>Tildas Ziel richtet sich nach eurer Geschichte und eurem Team: Es liegt ${kc(GOAL_ADD)} über dem, was die beste feste Einstellung ohne jede Reaktionskarte bringt.</li></ul></details></div></div>`;
+  return '';
+}
+
+/* ===== UI Teil 2: Woche planen, Ergebnis, Schluss, Steuerung ===== */
+function lastH(){return G.history[G.history.length-1]||null}
+const MOOD=['happy','ok','worried','angry'];
+function moodOf(role){const h=lastH();return h?MOOD[h.stage[role]]:'ok'}
+function sayOf(role,h){return h.say[role]}
+/* Spruch zur Lage: nur wenn diese Woche etwas los war. Jede Rolle schaut zuerst auf ihr eigenes Gebiet. */
+const SIT_ORDER={sales:['dem','card','cash','out','change','queue','full','cardx'],ops:['queue','change','card','out','cash','dem','full','cardx'],buy:['out','full','card','cash','change','dem','queue','cardx']};
+function sitSay(role,h){
+  const r=h.round,d=SC.dem,s=SC.sup,K=KNAME[s.comp];
+  const on=d.line!=='x'&&h.lines[d.line],dm=on?demMult(SC,d.line,r):1,L=on?CFG.lines[d.line].name:'';
+  const chg=Object.keys(h.lines).filter(i=>h.lines[i].since===r&&r>1).map(i=>CFG.lines[i].name).join(' und ');
+  const cn=h.card?CARDS[h.card.id].name:'',n=h.ready,T={};
+  if(dm>=1.3)T.dem={sales:[`Ansturm auf ${L}! Jetzt müssen wir nur noch liefern.`,`Alle wollen ${L}. So einen Run gibt es sonst nur beim Bidding.`],
+    ops:[`Ansturm auf ${L}. Meine Leute haben auch nur zwei Hände.`,`So viele ${L}-Aufträge. An den Montageplätzen wird es eng.`],
+    buy:[`Ansturm auf ${L}. Die Teile reichen nur, wenn wir früh genug bestellt haben.`,`${L} boomt. Meine Regale leeren sich schneller als geplant.`]};
+  else if(dm<=.8)T.dem={sales:[`Flaute bei ${L}. Das Telefon schweigt.`,`Kaum Bestellungen für ${L}. Ich poliere solange die Preisschilder.`],
+    ops:[`Flaute bei ${L}. Halbe Montage, lange Kaffeepause.`,`Wenig zu tun bei ${L}. Wir wischen die Werkstatt.`],
+    buy:[`Flaute bei ${L}. Unser Vorrat ist jetzt zu gross.`,`${L} läuft schlecht. Was im Regal liegt, kostet jede Woche.`]};
+  if(supOn(SC,r))T.out=s.type==='delay'?{sales:[`${K} brauchen doppelt so lange. Die Kunden merken das.`,`Der Zoll bremst die ${K}. Ich übe mich in Geduld.`],
+    ops:[`Die ${K} stecken am Zoll. Die Montage wartet.`,`Ohne pünktliche ${K} gerät mein Plan ins Rutschen.`],
+    buy:[`Die ${K} stecken am Zoll. Jede Bestellung braucht doppelt so lange.`,`Der Zoll prüft jede Kiste ${K}. Einzeln.`]}
+   :{sales:[`Keine ${K}. Ich vertröste Kunden im Akkord.`,`Immer noch keine ${K}. Mir gehen die Ausreden aus.`],
+    ops:[`Ohne ${K} kein Rad. Meine Leute warten.`,`Keine ${K}. Wir bauen, was noch geht.`],
+    buy:[`Lieferausfall bei ${K}. Jetzt zählt, was im Regal liegt.`,`Immer noch keine ${K}. Ich hänge in der Warteschleife des Lieferanten.`]};
+  if(h.full)T.full={sales:['Das Lager ist voll. Verkaufen wir doch einfach etwas davon.','Volles Lager. Ich könnte einen Flohmarkt veranstalten.'],
+    ops:['Das Lager ist voll. Wir stolpern über Kisten.','Kein Platz mehr. Neue Teile bleiben draussen.'],
+    buy:['Das Lager ist voll. Ein Teil meiner Bestellungen hatte keinen Platz.','Volles Lager. Ich konnte nicht alles bestellen.']};
+  if(n>10)T.queue={sales:[`${n} Räder warten auf die Montage. Meine Kunden auch.`,`${n} Räder stehen im Stau. Das sieht man bald an der Lieferzeit.`],
+    ops:[`${n} Räder warten auf einen Montageplatz. Mehr, als wir schaffen.`,`Montage-Stau: ${n} Räder stehen an.`],
+    buy:[`${n} Räder warten auf die Montage. An den Teilen liegt es nicht.`,`Stau in der Montage: ${n} Räder. Die Teile wären da.`]};
+  if(h.changed&&chg)T.change={sales:[`Neuer CODP bei ${chg}. Die Kunden merken es, sobald das Lager steht.`],
+    ops:[`CODP-Wechsel bei ${chg}. Die Werkstatt muss sich umstellen.`],
+    buy:[`CODP-Wechsel bei ${chg}. Die Erstausstattung ist bestellt und kommt mit halber Lieferzeit.`]};
+  if(h.card){const own=[`Meine Karte «${cn}» ist gespielt. Hoffentlich im richtigen Moment.`];
+    T[h.card.by===role?'card':'cardx']=h.card.by===role?{sales:own,ops:own,buy:own}
+     :{sales:[`«${cn}» ist gespielt. Mal sehen, ob es hilft.`],ops:[`Die Karte «${cn}» ist weg. Jede kann nur einmal gespielt werden.`],buy:[h.card.cost?`«${cn}» gespielt. Das kostet ${money(h.card.cost)}.`:`«${cn}» gespielt. Immerhin gratis.`]}}
+  if(h.cash<10000&&!h.bust)T.cash={sales:[`Nur noch ${kc(h.cash)} in der Kasse. Jetzt zählt jeder Verkauf.`,'Die Kasse ist fast leer. Tilda ruft schon an.'],
+    ops:[`Nur noch ${kc(h.cash)} in der Kasse. Bitte keine teuren Experimente.`,'Die Kasse ist fast leer. Wir schrauben trotzdem weiter.'],
+    buy:[`Nur noch ${kc(h.cash)} in der Kasse. Ich bestelle nur noch das Nötigste.`,'Fast kein Geld mehr. Jede Kiste im Lager tut jetzt weh.']};
+  for(const k of SIT_ORDER[role])if(T[k]){const a=T[k][role];return a[r%a.length]}
+  return '';
+}
+function finishRound(h){
+  h.okc={};h.stage={};h.gz={};h.say={};h.sit={};
+  ROLES.forEach((role,ri)=>{const ch=TEAM[role],ok=!!ch.ok(h),st=stageOf(ch,h),i=(h.round+ri)%3;
+    h.okc[role]=ok;h.stage[role]=st;h.gz[role]=ok?1:clamp(ch.gauge(h),0,.99);
+    h.say[role]=st===0?ch.yes(h)[i]:ch.why(h)+' '+ch.no[st-1][i];
+    h.sit[role]=sitSay(role,h)});
+}
+function stageMeter(role,h){const st=h.stage[role];return `<div class="meter s${st}" title="${STAGE_TXT[st]}"><i style="width:${[100,72,45,18][st]}%"></i></div><div class="small">${STAGE_TXT[st]}</div>`}
+function bubSay(role,h){return `<b>«${esc(h.say[role])}»</b>${h.sit[role]?`<b>«${esc(h.sit[role])}»</b>`:''}`}
+const lname=id=>CFG.lines[id].name;
+
+/* ---------- Lagebericht pro Rolle ---------- */
+function report(role){
+  const h=lastH();
+  if(!h)return {sales:'Der Konfigurator ist unser Schaufenster. Schnelle Lieferung und Auswahl heisst mehr Verkäufe.',
+    ops:`Die Montage schafft rund ${Math.round(G.cap*RULES.capMult)} Räder pro Woche. Am liebsten gleichmässig verteilt.`,
+    buy:'Jedes Teil im Regal kostet Geld. Und für jedes Teil haben wir nur einen Lieferanten.'}[role];
+  if(role==='sales'){
+    return `${h.placed} Bestellungen letzte Woche. ${h.lostN?`${h.lostN} Kunden verloren, ${money(h.lostMargin)} entgangen.`:'Kein Kunde verloren.'}`;
+  }
+  if(role==='ops'){
+    const pct=Math.round(h.util*100);
+    return `Montage zu ${pct} % ausgelastet. ${h.ready>1?h.ready+' Räder warten auf einen Montageplatz.':h.ready===1?'Ein Rad wartet auf einen Montageplatz.':'Kein Stau.'}`;
+  }
+  let s=`${kc(h.capital)} im Lager gebunden. Lager zu ${Math.round(100*h.places/h.storage)} % voll.`;
+  if(G.round>=SC.sup.warn&&G.round<=SC.sup.end+1)s+=` ${KNAME[SC.sup.comp]} im Lager: ${G.ids.reduce((a,i)=>a+h.lines[i].stock[SC.sup.comp],0)} Stück.`;
+  return s;
+}
+
+/* ---------- Woche planen ---------- */
+function story(){
+  const r=G.round,news=weekNews(SC,r),n0=news[0],win=isWin(r),nw=nextWin(r),h=lastH(),st=weekStatus(SC,r);
+  const todo=win?[`<b>CODP-Fenster offen!</b> Wählt für jede Linie MTS, ATO oder MTO. ${nw?`Danach ist bis Woche ${nw} gesperrt.`:'Das ist das letzte Fenster. <b>Achtung:</b> Ein Wechsel lohnt sich jetzt kaum noch. Es bleiben nur zwei Wochen, um die Kosten wieder hereinzuholen.'}`,'Stellt den Vorrat pro Linie ein.','Spielt höchstens <b>eine</b> Reaktionskarte.']
+    :[`Der CODP ist gesperrt. ${nw?`Nächstes Fenster: Woche ${nw}.`:'Es kommt kein Fenster mehr.'}`,'Passt den Vorrat pro Linie an.','Spielt höchstens <b>eine</b> Reaktionskarte.'];
+  const fc=G.ids.map(i=>`${lname(i)} ${f0(G.lines[i].forecast)}`).join(', ');
+  const act=h?G.ids.map(i=>`${lname(i)} ${h.lines[i].placed}`).join(', '):null;
+  const more=news.slice(1).map(n=>`<li><b>${esc(n.title)}:</b> ${esc(n.body)}</li>`).join('');
+  return `<section class="panel story"><div>${scene(n0.scene)}</div><div class="txt">
+    <span class="eyebrow ${n0.tone!=='none'?'t-'+n0.tone:''}">Woche ${r} von ${CFG.rounds}: ${n0.tag}</span><h2>${esc(n0.title)}</h2><p>${esc(n0.body)}</p>
+    ${more?`<div class="also"><b>Ausserdem diese Woche</b><ul class="plain">${more}</ul></div>`:''}
+    ${st.length?`<div class="chips">${st.map(s=>`<span class="chip warnchip">${esc(s)}</span>`).join('')}</div>`:''}
+    ${G.cash<10000?`<div class="alarm">Tilda schlägt Alarm: Nur noch ${kc(G.cash)} in der Kasse. Bei null ist Tulip pleite.</div>`:''}
+    <details class="todo" ${r===1||win?'open':''}><summary><b>Das tut ihr diese Woche</b></summary><ol>${todo.map(t=>`<li>${t}</li>`).join('')}</ol></details>
+    <div class="fc">Prognose pro Woche: ${fc}${act?`<br>Bestellungen letzte Woche: ${act}`:''}</div></div></section>`;
+}
+function voices(){
+  const h=lastH();
+  return `<section class="team" aria-label="Team">${ROLES.map(role=>{const ch=TEAM[role];
+    return `<div class="voice">${portrait(role,ch,moodOf(role))}<div><div class="nm">${esc(ch.name)}</div><span class="rolechip bg-${role}">${ROLE[role].n}</span>
+      <div class="bub">${esc(report(role))}${h?bubSay(role,h):`<b>«${esc(ch.quote)}»</b>`}</div>${h?stageMeter(role,h):''}
+      <details class="tipd" style="margin-top:8px"><summary>Stärke und Schwäche</summary><div class="pm small" style="margin-top:6px"><div class="p"><i>+</i><span>${esc(ch.plus)}</span></div><div class="m"><i>–</i><span>${esc(ch.minus)}</span></div></div></details></div></div>`}).join('')}</section>`;
+}
+function rampHTML(l){
+  if(l.strat==='MTO'){const v=stockValue(l);return `<div class="ramp"><span>${v>500?`Restbestand im Lager: <b>${kc(v)}</b>. Er wird noch verbaut.`:'Kein Lager. Alles wird erst nach der Bestellung geordert.'}</span></div>`}
+  const p=Math.round(rampOf(G,l)*100);
+  return `<div class="ramp"><span>${l.strat==='MTS'?'Fertiglager':'Teilelager'} gefüllt: <b>${p} %</b>${p<70?'. Der Puffer baut sich noch auf.':''}</span><div class="barr"><i style="width:${p}%"></i></div></div>`;
+}
+function lastKpi(id){
+  const h=lastH();if(!h)return '';
+  const L=h.lines[id];return `Letzte Woche: ${L.avgDel==null?'keine Lieferung':f1(L.avgDel)+' Tage Lieferzeit'}, ${L.lostN} Kunden verloren, ${money(L.hold)} Lagerkosten, Gewinnbeitrag ${sk(L.profit)}`;
+}
+function sliderBounds(id){
+  const l=G.lines[id],d=UI.dec[id];let lo=0,hi=4;
+  if(G.round>1){lo=Math.max(lo,l.safety-RULES.maxStep);hi=Math.min(hi,l.safety+RULES.maxStep)}
+  if(d.strat!=='MTO')lo=Math.max(lo,RULES.minSafety);
+  return [lo,Math.max(lo,hi)];
+}
+function stockNote(id){
+  const d=UI.dec[id],est=Math.round(stockCostEst(G,G.lines[id],d.strat,d.safety)/100)*100;
+  return `Dieser Vorrat kostet rund <b>${money(est)}</b> pro Woche.`;
+}
+function lineCard(id){
+  const l=G.lines[id],c=l.c,d=UI.dec[id],S=STRAT[d.strat],r=G.round,win=isWin(r),nw=nextWin(r),chg=d.strat!==l.strat;
+  const b=sliderBounds(id);d.safety=clamp(d.safety,b[0],b[1]);
+  const chips=CFG.comps.map((n,k)=>`<span class="chip">${n} ${ltx(Math.max(1,c.lt[k]+RULES.ltAdd))}</span>`).join('');
+  const seg=['MTS','ATO','MTO'].map(k=>`<button data-act="strat" data-line="${id}" data-v="${k}" aria-pressed="${d.strat===k}" ${win?'':'disabled'}>${k}<small>${STRAT[k].s}</small></button>`).join('');
+  const dis=d.strat==='MTO';
+  const lock=win?`<div class="lock open">${LOCK(true)}<span>Fenster offen. ${nw?`Nächste Chance: Woche ${nw}.`:'Letzte Chance! Ein Wechsel lohnt sich jetzt aber kaum noch.'}</span></div>`
+    :`<div class="lock shut">${LOCK(false)}<span>CODP gesperrt${nw?` bis Woche ${nw}`:' bis zum Schluss'}.</span></div>`;
+  const lim=b[0]>0||b[1]<4?`<span class="small mute">Mit eurem Team möglich: ${b[0]} bis ${b[1]} Wochen.</span>`:'';
+  return `<article class="panel line" id="line-${id}"><header><h3>${c.name}</h3>${lastKpi(id)?`<div class="small mute">${esc(lastKpi(id))}</div>`:''}</header>
+    <div>${pipeHTML(S.pos)}</div>
+    ${lock}
+    <div class="seg" role="group" aria-label="CODP für ${c.name}">${seg}</div>
+    ${chg&&r>1?`<p class="cost">Umstellung kostet ${kc(CFG.changeCost*RULES.changeMult)}, inklusive Erstausstattung.${nw?'':' In nur zwei Wochen holt ihr das kaum wieder herein.'}</p>`:''}
+    <div class="qline">Angezeigte Lieferzeit jetzt: <b>${f1(l.quote)} Tage</b>. ${Math.round(convOf(G,l)*100)} % der Interessenten bestellen.</div>
+    <label class="slider"><span class="top"><span>${S.sl}</span><b>${dis?'–':wk(d.safety)+' Nachfrage'}</b></span>
+      <input type="range" min="${b[0]}" max="${b[1]}" step="1" value="${d.safety}" data-line="${id}" id="sl-${id}" ${dis||b[0]===b[1]?'disabled':''}>${dis?'':`<span class="small" id="sc-${id}">${stockNote(id)}</span>${lim}`}</label>
+    <details class="more"><summary>Lager</summary><div style="display:grid;gap:8px;margin-top:8px">
+      <ul style="margin:0"><li>${l.stock[0]} Rahmen</li><li>${l.stock[1]} Schaltgruppen</li><li>${l.stock[2]} Laufräder</li><li>${l.fin} Fertigräder</li></ul>
+      ${chg?`<div class="ramp"><span>${d.strat==='MTO'?'Die Umstellung startet diese Woche. Der Restbestand wird noch verbaut.':'Die Umstellung startet diese Woche. Die Erstausstattung kommt mit halber Lieferzeit.'}</span></div>`:rampHTML(l)}</div></details></article>`;
+}
+function rcardPlay(id,role){
+  const c=CARDS[id],used=UI.used[id],p=UI.pick,sel=p&&p.id===id,locked=p&&p.locked;
+  const head=`<div class="hd">${cardIcon(id)}<h4>${c.name}</h4></div><div class="ef">${esc(c.effect)}</div><div class="pr">Preis: ${esc(cardPrice(RULES,id))}</div><details class="tipd"><summary>Tipp</summary><div class="fl">${esc(c.flavor)}</div><div class="pr mute">${esc(c.tip)}</div></details>`;
+  if(used)return `<div class="rcard used">${head}<span class="stamp">Gespielt W${used}</span></div>`;
+  if(!sel)return `<div class="rcard">${head}<div class="act"><button class="btn sec" data-act="card" data-v="${id}" data-role="${role}" ${locked?'disabled':''} style="justify-self:start;margin-top:4px">${id==='call'?'Anrufen':'Spielen'}</button>${id==='call'?'<div class="pr mute">Gilt sofort als Karte der Woche.</div>':''}</div></div>`;
+  let extra='';
+  if(c.line)extra+=`<div class="pr"><b>Für welche Linie?</b></div><div class="pick">${G.ids.map(i=>`<button data-act="cardline" data-v="${i}" aria-pressed="${p.line===i}">${lname(i)}</button>`).join('')}</div>`;
+  if(c.part)extra+=`<div class="pr"><b>Welches Teil?</b></div><div class="pick">${KNAME.map((n,k)=>`<button data-act="cardpart" data-v="${k}" aria-pressed="${p.part===k}">${n}</button>`).join('')}</div>`;
+  if(id==='call')extra+=`<div class="insider"><b>Insider-Info</b><ul class="plain" style="margin-top:6px">${insider(SC,G.round).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  else extra+=`<button class="linkbtn" data-act="uncard" style="justify-self:start">Zurücklegen</button>`;
+  return `<div class="rcard sel">${head}<div class="act">${extra}</div></div>`;
+}
+function tray(){
+  return `<section class="panel" id="tray" style="display:grid;gap:18px"><div><h3>Reaktionskarten</h3><p class="small" style="margin-top:4px">Höchstens <b>eine Karte pro Woche</b>. Jede Karte kann nur <b>einmal</b> gespielt werden.</p></div>
+    ${ROLES.map(role=>{const ch=TEAM[role];return `<div class="hand"><div class="who">${portrait(role,ch,'ok')}<div><b>${esc(ch.name)}</b> <span class="rolechip bg-${role}">${ROLE[role].n}</span></div></div><div class="rcards">${ch.hand.map(id=>rcardPlay(id,role)).join('')}</div></div>`}).join('')}</section>`;
+}
+function pickState(){
+  const p=UI.pick;if(!p)return {ok:true,txt:'Keine Reaktionskarte gewählt.'};
+  const c=CARDS[p.id];
+  if(c.line&&!p.line)return {ok:false,txt:`Wählt noch die Linie für «${c.name}».`};
+  if(c.part&&p.part==null)return {ok:false,txt:`Wählt noch das Teil für «${c.name}».`};
+  return {ok:true,txt:`Karte: ${c.name}${p.line?' für '+lname(p.line):''}${p.part!=null?' ('+KNAME[p.part]+')':''}.`};
+}
+function planBar(){
+  const s=pickState();
+  return `<div class="bar"><div><span class="hint" id="barhint">${esc(s.txt)}</span><button class="btn" data-act="play" id="playbtn" ${s.ok?'':'disabled'}>Woche ${G.round} spielen</button></div></div>`;
+}
+function plan(){return story()+voices()+`<section class="lines">${G.ids.map(lineCard).join('')}</section>`+tray()+planBar()}
+
+/* ---------- Warum? (kurz und vertieft) ---------- */
+function whyLine(h,id){
+  const L=h.lines[id],c=CFG.lines[id],r=h.round,more=[];
+  const miss=L.miss[0]+L.miss[1]+L.miss[2],missN=CFG.comps.filter((n,k)=>L.miss[k]>0).join(', ');
+  const slow=Math.max(...c.lt),slowN=CFG.comps[c.lt.indexOf(slow)];
+  const pot=L.placed+L.walk+L.nofit;
+  let s,lead='';
+  if(L.nofit>0&&L.nofit>=pot*.15){lead='nofit';s=`MTS kostet hier Kunden: ${L.nofit} von ${pot} Interessenten wollten kein Rad ab Stange. Sie gingen ohne Rad.`}
+  else if(L.walk>0&&L.walk>=pot*.15){lead='walk';s=`Zu langsam: ${L.walk} von ${pot} Interessenten haben gar nicht erst bestellt. Angezeigte Lieferzeit: ${f1(L.quote)} Tage.`}
+  else if(L.woff>800){lead='woff';s=`Zu viel auf Lager: ${L.excess} Fertigräder sind Ladenhüter. Die Abschreibung kostet diese Woche ${money(L.woff)}.`}
+  else if(L.strat==='MTS'){
+    if(L.placed&&L.fromFin/L.placed>=.5)s=`MTS wirkt: ${L.fromFin} von ${L.placed} Kunden bekamen ihr Rad direkt ab Lager, in 3 Tagen. Der Preis dafür: ${kc(L.capital)} im Lager.`;
+    else s=`MTS lebt vom vollen Fertiglager. Nur ${L.fromFin} von ${L.placed} Kunden bekamen ein Rad ab Lager. Der Rest musste auf die Montage warten.`;
+  }else if(L.strat==='ATO'){
+    if(miss>0)s=`ATO braucht volle Teileregale. ${miss} Bestellungen fanden ein Teil nicht (${missN}). Dann wartet der Kunde auf den Lieferanten.`;
+    else if(id==='prem')s='ATO bei Custom: Jeder zweite Kunde findet einen passenden Rahmen im Lager. Die anderen warten 4 Wochen auf ihren Rahmen. Der Vorrat kostet, schützt aber bei Ausfällen.';
+    else s='ATO läuft rund: Alle Teile lagen bereit. Die Kunden warten nur auf Montage und Versand.';
+  }else{
+    if(L.cancelled>0)s=`MTO heisst warten: Jedes Teil wird erst nach der Bestellung geordert. ${L.cancelled} Kunden war das zu lang.`;
+    else if(L.capital>15000)s=`MTO: Jedes Teil wird erst nach der Bestellung geordert. Im Lager liegt aber noch Restbestand für ${kc(L.capital)}. Er wird nach und nach verbaut.`;
+    else s=`MTO bindet fast kein Kapital (${kc(L.capital)}). Dafür wartet jeder Kunde auf das langsamste Teil: ${slowN} (${ltx(slow)})`;
+  }
+  if(L.walk>0&&lead!=='walk')more.push(`${L.walk} Interessenten haben nicht bestellt. Die angezeigte Lieferzeit (${f1(L.quote)} Tage) war ihnen zu lang.`);
+  if(L.nofit>0&&lead!=='nofit')more.push(`${L.nofit} Interessenten wollten kein Rad ab Stange und gingen ohne Rad.`);
+  if(L.woff>0&&lead!=='woff')more.push(`${L.excess} Fertigräder liegen zu lange. Abschreibung: ${money(L.woff)}.`);
+  if(L.strat==='MTS'&&id==='prem')more.push('Bei Custom passt nur etwa jedes zehnte Fertigrad zum Kundenwunsch. Die anderen bleiben stehen.');
+  if(L.strat==='MTS'&&id==='mid')more.push('Bei der Performance passt etwa jedes zweite Fertigrad zum Kundenwunsch.');
+  if(L.strat==='MTO')more.push(`Lieferzeit bei MTO: ${slow} Tage für das langsamste Teil (${slowN}), dann 2 Tage Montage und 3 Tage Versand. Mindestens ${slow+5} Tage.`);
+  if(L.strat!=='MTO'&&L.since>0&&r-L.since<3&&L.ramp<.8)more.push(`Die Umstellung auf ${L.strat} läuft noch. Der Puffer ist erst zu ${Math.round(L.ramp*100)} % gefüllt.`);
+  if(L.cancelled>0&&L.strat!=='MTO')more.push(`${L.cancelled} Kunden sind nach der Bestellung abgesprungen. Sie warteten viel länger als versprochen.`);
+  if(L.avgDel==null)more.push(`Diese Woche wurde kein Rad ausgeliefert. ${L.open} Aufträge warten.`);
+  const dm=demMult(SC,id,r);
+  if(dm>=1.3)more.push(`Ansturm: ${L.placed} Bestellungen statt normal ${c.base}. Die Prognose lag bei ${f0(L.forecast)}. Bestellt wurde also zu wenig.`);
+  if(dm<=.8)more.push(`Flaute: nur ${L.placed} Bestellungen statt normal ${c.base}. Vorrat für normale Zeiten ist jetzt zu viel.`);
+  if(supOn(SC,r)){const K=SC.sup.comp,kn=KNAME[K];
+    if(SC.sup.type==='delay')more.push(`Lieferverzug: ${kn} brauchen doppelt so lange. Im Lager: ${L.stock[K]}.`);
+    else if(L.stock[K]<=0&&L.fin<=0)more.push(`Lieferausfall: Keine ${kn} und kein Fertigrad mehr im Lager. Neue Aufträge stehen.`);
+    else more.push(`Lieferausfall: Noch ${L.stock[K]} ${kn} und ${L.fin} Fertigräder im Lager. Das hält die Linie am Laufen.`);
+  }
+  if(L.scrap>0)more.push(`Rückruf: ${L.scrap} ${KNAME[SC.sup.comp]} mussten aus dem Lager.`);
+  if(L.held>0)more.push(`Ausverkauft-Schild: Rund ${L.held} Bestellungen wurden nicht angenommen.`);
+  more.push(`Rechnung dieser Linie: ${money(L.margin)} Deckungsbeitrag, minus ${money(L.hold)} Lagerkosten${L.woff>0?`, minus ${money(L.woff)} Abschreibung`:''}${L.cancelled?`, minus ${money(L.cancelCost)} für abgesprungene Kunden`:''}.`);
+  more.push(`Kapital: ${kc(L.capFin)} in Fertigrädern, ${kc(L.capital-L.capFin)} in Teilen.`);
+  if(L.parts>0||L.ready>0)more.push(`Offene Aufträge: ${L.parts} warten auf Teile, ${L.ready} auf einen Montageplatz.`);
+  const nw=nextWin(r);
+  more.push(nw?`Den CODP könnt ihr wieder in Woche ${nw} ändern. Bis dahin helfen Vorrat und Reaktionskarten.`:'Der CODP bleibt jetzt bis zum Schluss. Es helfen nur noch Vorrat und Reaktionskarten.');
+  return {s,more};
+}
+const DELT={entry:[4,7],mid:[6,10],prem:[26,34]};
+function tone(v,id){if(v==null)return '';const t=DELT[id];return v>t[1]?'crit':v>t[0]?'warn':'good'}
+function lightFor(cover,stock){return stock<=0||cover<1.5?'crit':cover<4?'warn':''}
+
+function ticker(h){
+  if(h.bust)return 'Die Kasse ist leer. Chefin Tilda kommt mit versteinerter Miene zurück und nimmt den Schlüssel.';
+  if(h.cash<10000)return `Nur noch ${kc(h.cash)} in der Kasse. Chefin Tilda ruft alle zehn Minuten an.`;
+  if(h.profit<0)return `Rote Woche: Tulip hat ${money(-h.profit)} verloren. Chefin Tilda zählt Münzen im Kaffeekässeli.`;
+  if(h.lost>10)return `Chefin Tilda zählt die abgesprungenen Kunden. Bei ${h.lost} hört sie auf und holt Schokolade.`;
+  if(h.missed>20)return `${h.missed} Interessenten sind ohne Rad gegangen. Chefin Tilda winkt ihnen traurig nach.`;
+  if(h.woff>2000)return 'Chefin Tilda staubt Ladenhüter ab. «Die standen schon letzte Woche hier.»';
+  if(h.util<.3)return 'In der Montage wird gejasst. Es fehlen Teile zum Schrauben.';
+  if(h.full)return 'Chefin Tilda sucht ihr Büro. Es steht voller Kisten.';
+  if(weekAmpel(h.profit)==='green')return `Chefin Tilda strahlt: ${money(h.profit)} Gewinn in einer Woche.`;
+  return 'Chefin Tilda nickt. Eine solide Woche, aber für ihr Ziel braucht es mehr.';
+}
+function receipt(m){
+  const row=(l,v,cls)=>`<tr class="${cls||''}"><td>${l}</td><td class="n">${v}</td></tr>`;
+  return `<table class="tbl receipt"><tbody>
+    ${row(`Deckungsbeitrag (${m.placed} Räder bestellt${m.lost?`, ${m.lost} davon wieder storniert`:''})`,(m.margin<0?'− ':'+ ')+money(Math.abs(m.margin)))}
+    ${row('Fixkosten (Löhne, Miete)','− '+money(m.fixed))}
+    ${row(`Lagerkosten (${pc(100*CFG.hold*RULES.holdMult)} % von ${kc(m.capital)}${m.weeks>1?' im Schnitt, pro Woche':''})`,'− '+money(m.hold))}
+    ${row('Abschreibung auf Ladenhüter','− '+money(m.woff))}
+    ${row(`Umtriebe für abgesprungene Kunden (${m.lost})`,'− '+money(m.cancelCost))}
+    ${row('Sonderkosten (Karten, Umstellungen)','− '+money(m.extra))}
+    ${row('<b>Gewinn</b>','<b>'+money(m.profit)+'</b>','own')}
+    ${row(`<span class="mute">Zur Info: entgangene Marge von ${m.lostN} verlorenen Kunden. Nicht abgezogen, denn dieses Geld kam nie herein.</span>`,`<span class="mute">${money(m.lostMargin)}</span>`,'info')}</tbody></table>`;
+}
+function lostLine(L){
+  if(!L.lostN)return '';
+  const p=[];if(L.walk)p.push(`Lieferzeit zu lang (${L.walk})`);if(L.nofit)p.push(`wollte kein Standardrad (${L.nofit})`);if(L.cancelled)p.push(`zu lange gewartet (${L.cancelled})`);
+  return `<div class="lostline bad"><b>Verloren wegen:</b> ${p.join(', ')}</div>`;
+}
+function swBox(L,r){
+  const s=L.sw;if(!s)return '';
+  const row=(l,a,b)=>`<tr><td>${l}</td><td class="n">${a}</td><td class="n"><b>${b}</b></td></tr>`;
+  return `<div class="swbox"><b>Wechsel ${s.from} → ${L.strat} in Woche ${s.round}: vorher und jetzt</b><table class="tbl"><thead><tr><th></th><th class="n">Woche ${s.round-1}</th><th class="n">Woche ${r}</th></tr></thead><tbody>
+    ${row('Lieferzeit für neue Bestellungen',f1(s.del)+' T',f1(L.quoteNext)+' T')}${row('Verlorene Kunden',s.lost,L.lostN)}${row('Gewinnbeitrag',sk(s.profit),sk(L.profit))}</tbody></table>
+    ${r===s.round?'<span class="small">Die Wechselwoche ist meist die schwächste. Schaut in den nächsten zwei Wochen wieder hin.</span>':''}</div>`;
+}
+
+/* ---------- Ergebnis der Woche ---------- */
+function result(){
+  const h=lastH(),r=h.round,n0=weekNews(SC,r)[0],last=r>=CFG.rounds||h.bust;
+  const cards=G.ids.map(id=>{
+    const L=h.lines[id],c=CFG.lines[id],w=whyLine(h,id);
+    const lights=CFG.comps.map((n,k)=>`<div class="light"><i class="dot ${lightFor(L.cover[k],L.stock[k])}"></i><span>${n}</span><span class="small">${L.stock[k]>0?L.stock[k]+' Stk., reicht '+f1(L.cover[k])+' T':'leer'}</span></div>`).join('')
+      +`<div class="light"><i class="dot ${L.fin<=0?(L.strat==='MTS'?'crit':'warn'):''}"></i><span>Fertigräder</span><span class="small">${L.fin} Stk.</span></div>`;
+    return `<article class="panel line res"><header><h3>${c.name}<small>${L.strat}${L.strat==='MTO'?'':': '+wk(L.safety)}</small></h3></header>
+      <div class="kpis"><div class="kpi"><span class="v ${tone(L.avgDel,id)}">${L.avgDel==null?'–':f1(L.avgDel)}</span><span class="l">Tage Lieferzeit</span></div>
+        <div class="kpi"><span class="v">${L.placed}</span><span class="l">Bestellungen</span></div>
+        <div class="kpi"><span class="v ${L.lostN>=3?'crit':''}">${L.lostN}</span><span class="l">Verlorene Kunden</span></div>
+        <div class="kpi"><span class="v ${L.lostN>=3?'crit':''}">${f0(L.lostMargin)}</span><span class="l">CHF entgangene Marge</span></div>
+        <div class="kpi"><span class="v">${f0(L.hold)}</span><span class="l">CHF Lagerkosten</span></div>
+        <div class="kpi"><span class="v ${L.profit<0?'crit':''}">${sk(L.profit)}</span><span class="l">CHF Gewinnbeitrag</span></div></div>
+      <div class="xtra">${lostLine(L)}${swBox(L,r)}</div>
+      <div class="why"><span class="eyebrow yellow">Warum?</span><div>${esc(w.s)}</div></div>
+      <details class="more"><summary>Mehr dazu</summary><ul>${w.more.map(m=>`<li>${esc(m)}</li>`).join('')}</ul><div class="lights" style="margin-top:8px">${lights}</div></details></article>`;
+  }).join('');
+  let played='';
+  if(h.card){const c=CARDS[h.card.id],by=TEAM[h.card.by];
+    let fx=esc(c.effect);
+    if(h.card.id==='call')fx='<b>Insider-Info:</b> '+insider(SC,r).map(esc).join(' ');
+    if(h.card.id==='ret')fx=`Teile im Wert von ${kc(h.card.value||0)} gingen zurück.`;
+    played=`<section class="panel played">${cardIcon(h.card.id)}<div style="flex:1 1 240px;min-width:0"><b>Gespielt: ${c.name}${h.card.line?' für '+lname(h.card.line):''}${h.card.part!=null?' ('+KNAME[h.card.part]+')':''}</b> (von ${esc(by.name)})<div class="small">${fx}${h.card.cost?` Kosten: ${money(h.card.cost)}.`:''}</div></div></section>`}
+  const notes=[];
+  if(h.changed)notes.push(`${h.changed===1?'Eine Linie wurde':h.changed+' Linien wurden'} umgestellt. Kosten: ${kc(h.changed*CFG.changeCost*RULES.changeMult)}, inklusive Erstausstattung.`);
+  if(h.full)notes.push('Das Lager war voll. Ein Teil eurer Bestellungen hatte keinen Platz und wurde gekürzt.');
+  if(h.queueFee)notes.push(`Mehr als 10 Räder warteten auf die Montage. ${esc(TEAM.ops.name.split(' ')[0])} machte Überstunden: ${money(h.queueFee)}.`);
+  const team=ROLES.map(role=>{const ch=TEAM[role];
+    return `<div class="voice">${portrait(role,ch,MOOD[h.stage[role]])}<div><div class="nm">${esc(ch.name)}</div><span class="rolechip bg-${role}">${ROLE[role].n}</span>
+      <div class="bub">${bubSay(role,h).replace('<b>','<b style="margin:0">')}</div>${stageMeter(role,h)}</div></div>`}).join('');
+  const wa=weekAmpel(h.profit),ca=h.bust?'red':ampel(h.cash),need=cashTarget()-h.cash,left=CFG.rounds-r;
+  return `<section class="panel" style="display:grid;gap:14px"><div style="display:grid;gap:8px;justify-items:start"><span class="eyebrow ${h.bust?'t-crit':n0.tone!=='none'?'t-'+n0.tone:''}">Woche ${r}: Auswertung</span><h2>${h.bust?'Pleite!':esc(n0.title)+': Das ist passiert'}</h2><p style="font-size:17px">${esc(ticker(h))}</p></div>
+      <div class="big4"><div class="stat a-${wa}"><span class="v">${sk(h.profit)}</span><span class="l">CHF Gewinn diese Woche<br><span class="mute">${wa==='green'?'Auf Kurs für Tildas Ziel':wa==='yellow'?'Im Plus, aber zu wenig für Tildas Ziel':'Verlust'}</span></span></div>
+        <div class="stat a-${ca}"><span class="v">${f0(h.cash/1000)}k</span><span class="l">CHF in der Kasse<br><span class="mute">${h.bust?'Tulip ist pleite':need<=0?'Tildas Ziel ist erreicht':left>0?`Ziel ${kc(cashTarget())}: noch ${kc(need)} in ${wk(left)}`:`Ziel ${kc(cashTarget())} verfehlt`}</span></span></div>
+        <div class="stat ${h.lostN>=5?'a-red':''}"><span class="v">${h.lostN}</span><span class="l">Verlorene Kunden<br><span class="mute">${h.walk} Lieferzeit zu lang, ${h.nofit} kein Standardrad, ${h.lost} zu lange gewartet</span></span></div>
+        <div class="stat ${h.lostN>=5?'a-red':''}"><span class="v">${f1(h.lostMargin/1000)}k</span><span class="l">CHF entgangene Marge<br><span class="mute">nur zur Info, nicht abgezogen</span></span></div>
+        <div class="stat"><span class="v">${f0(h.capital/1000)}k</span><span class="l">CHF Kapital im Lager<br><span class="mute">kostet diese Woche ${money(h.hold)}</span></span></div></div>
+      <details class="more"><summary>Tildas Kassenzettel für Woche ${r}</summary><div class="scroll" style="margin-top:8px">${receipt({placed:h.placed,margin:h.margin,fixed:h.fixed,capital:h.capital,hold:h.hold,woff:h.woff,lost:h.lost,cancelCost:h.cancelCost,extra:h.extra,profit:h.profit,lostN:h.lostN,lostMargin:h.lostMargin,weeks:1})}</div></details>
+      ${notes.length?`<ul class="plain">${notes.map(n=>`<li>${n}</li>`).join('')}</ul>`:''}</section>
+    ${played}
+    <section class="lines">${cards}</section>
+    <section class="panel" style="display:grid;gap:14px"><h3>So geht es eurem Team</h3><div class="team">${team}</div></section>
+    <div class="bar"><div><span class="hint">${h.bust?'Das Spiel endet hier. Schaut euch an, woran es lag.':last?'Alle zwölf Wochen sind gespielt.':'Weiter mit Woche '+G.round+'.'}</span><button class="btn" data-act="next">${last?'Zur grossen Auswertung':'Nächste Woche'}</button></div></div>`;
+}
+
+/* ---------- Schlussauswertung ---------- */
+function lineAgg(H,id){
+  let dn=0,ds=0,cs=0,lost=0,pl=0,ms=0;
+  for(const h of H){const L=h.lines[id];dn+=L.delivered;ds+=(L.avgDel||0)*L.delivered;cs+=L.capital;lost+=L.cancelled;pl+=L.placed;ms+=L.walk+L.nofit}
+  return {del:dn?ds/dn:null,cap:H.length?cs/H.length:0,lost,placed:pl,missed:ms};
+}
+function computeCF(){
+  const out={own:totalProfit(G)};
+  for(const id of G.ids){out[id]={own:Object.assign(lineAgg(G.history,id),{profit:out.own}),alts:{}};
+    for(const a of [['MTS',1],['ATO',1],['MTO',0]]){const g2=replay(OPTS,G.log,{line:id,strat:a[0],safety:a[1]});out[id].alts[a[0]]=Object.assign(lineAgg(g2.history,id),{profit:totalProfit(g2),bust:g2.bust})}}
+  return out;
+}
+function mainStrat(id){const n={MTS:0,ATO:0,MTO:0};for(const h of G.history)n[h.lines[id].strat]++;return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]}
+function verdict(id){
+  const cf=UI.cf[id];let best=null;
+  for(const s of ['MTS','ATO','MTO'])if(!best||cf.alts[s].profit>best.p)best={s,p:cf.alts[s].profit};
+  const gap=best.p-UI.cf.own;
+  if(gap>15000)return {lvl:'crit',t:`Teuer. Mit ${best.s} über das ganze Spiel wäre der Gewinn um ${kc(gap)} höher gewesen.`};
+  if(gap>5000)return {lvl:'warn',t:`Da ging mehr. Mit ${best.s} über das ganze Spiel wäre der Gewinn um ${kc(gap)} höher gewesen.`};
+  return {lvl:'',t:'Starke Wahl. Keine feste Strategie hätte bei dieser Linie mehr Gewinn gebracht.'};
+}
+function tier(hit){
+  const H=G.history;
+  if(G.bust)return {c:'n',t:'Pleite',d:`In Woche ${H.length} war die Kasse leer. Chefin Tilda nimmt den Schlüssel zurück.`};
+  const a=ampel(G.cash);
+  if(a==='red')return {c:'n',t:'Verloren',d:'Tulip hat in zwölf Wochen Geld verloren. In der Kasse liegt weniger als am Anfang.'};
+  if(a==='yellow')return {c:'m',t:'Durchgekommen',d:'Kein Verlust, aber Tildas Ziel ist verfehlt. Da war mehr drin.'};
+  if(hit<2)return {c:'m',t:'Durchgekommen',d:`Die Kasse stimmt. Aber nur ${hit} von 3 Figuren ${hit===1?'hat ihr':'haben ihr'} Ziel erreicht. Für den Sieg braucht es zwei.`};
+  if(hit===2)return {c:'y',t:'Gewonnen!',d:'Tildas Ziel ist erreicht, und zwei von drei Figuren haben ihr Ziel erreicht. So führt man einen Betrieb.'};
+  return {c:'y',t:'Perfektes Spiel!',d:'Tildas Ziel ist erreicht, und alle drei geheimen Ziele dazu. Chefin Tilda macht euch zu Partnern.'};
+}
+const PRINCIPLE={
+  entry:'Basic: stabile Nachfrage, feste Ausstattung, ungeduldige Kunden. Jeder Tag Wartezeit kostet Bestellungen. Ein Lagerrad findet sicher einen Käufer. Darum passt hier meist MTS mit knappem Vorrat.',
+  mid:'Performance: Kunden wählen Farbe und Paket. Nur jedes zweite Fertigrad passt, und wer kein Rad ab Stange will, geht. Die Teile sind aber Standard und schnell da. Darum passt hier meist ATO.',
+  prem:'Custom: Jeder zweite Rahmen ist ein Einzelstück mit 4 Wochen Lieferzeit. Fertigräder passen fast nie, darum ist MTS hier klar falsch. ATO mit kleinem Teilevorrat liefert jedem zweiten Kunden schnell und schützt vor Ausfällen. Der Vorrat muss aber früh bestellt sein: 3 bis 4 Wochen Lieferzeit. Viel Vorrat kostet mehr, als er bringt.'
+};
+function niceMax(m){const p=Math.pow(10,Math.floor(Math.log10(m||1)));for(const k of [1,1.5,2,2.5,3,4,5,7.5,10]){if(m<=k*p)return k*p}return m}
+function evBands(){
+  const d=SC.dem,s=SC.sup,b=[];
+  if(d.type!=='none')b.push({a:Math.max(1,d.start-1),b:Math.min(12,d.start+(d.type==='trend'?9:d.type==='bulk'||d.type==='flash'?1:2)),t:'warn'});
+  b.push({a:s.warn,b:Math.min(12,Math.max(s.start,s.end)),t:'crit'});
+  return b;
+}
+function chart(series,o){
+  const W=640,H=220,m={l:44,r:112,t:12,b:26},n=CFG.rounds,unit=o.unit||'',hl=o.hlines||[];
+  const all=series.flatMap(s=>s.v.filter(x=>x!=null)).concat(hl.map(x=>x.v)),ymax=niceMax(Math.max(...all,1)),lo=Math.min(0,...all),ymin=lo<0?-niceMax(-lo):0;
+  const x=i=>m.l+(W-m.l-m.r)*(i/(n-1)),y=v=>H-m.b-(H-m.t-m.b)*(v-ymin)/(ymax-ymin),st=(W-m.l-m.r)/(n-1);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">`;
+  for(const b of evBands())s+=`<rect class="band-${b.t}" x="${x(b.a-1)-st/2}" y="${m.t}" width="${st*(b.b-b.a+1)}" height="${H-m.t-m.b}"/>`;
+  for(let k=0;k<=4;k++){const v=ymin+(ymax-ymin)*k/4;s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${Math.round(v*10)/10}${k===4?unit:''}</text>`}
+  if(ymin<0)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#151515" stroke-width="2"/>`;
+  for(let i=0;i<n;i++)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${i+1}</text>`;
+  const ends=[];
+  for(const g of hl){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(g.v)}" y2="${y(g.v)}" stroke="${g.col}" stroke-width="2.5" stroke-dasharray="7 5"/>`;ends.push({y:y(g.v),t:g.t,c:'',col:g.col})}
+  for(const sr of series){let d='',pen=false,li=-1;
+    sr.v.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true;li=i});
+    s+=`<path class="${sr.c}" d="${d}"/>`;
+    sr.v.forEach((v,i)=>{if(v!=null)s+=`<circle class="${sr.c}" cx="${x(i)}" cy="${y(v)}" r="3.4"/>`});
+    if(li>=0)ends.push({y:y(sr.v[li]),t:sr.n,c:sr.c});
+  }
+  ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<14)ends[i].y=ends[i-1].y+14;
+  for(const e of ends)s+=`<text class="lbl ${e.c}" x="${W-m.r+8}" y="${e.y+4}" ${e.col?`style="fill:${e.col}"`:''}>${esc(e.t)}</text>`;
+  return s+'</svg>';
+}
+const pad12=(H,f)=>Array.from({length:CFG.rounds},(_,i)=>H[i]?f(H[i]):null);
+function runSummary(){
+  const H=G.history,o={lines:{},lost:0,cap:0,extra:0,profit:0,missed:0,margin:0,hold:0,woff:0,cancelCost:0,fixed:0,delivered:0,placed:0,lostN:0,lostMargin:0,cash:G.cash,bust:G.bust,weeks:H.length};
+  for(const id of G.ids){o.lines[id]=lineAgg(H,id);o.cap+=o.lines[id].cap}
+  for(const h of H){o.placed+=h.placed;o.lostN+=h.lostN;o.lostMargin+=h.lostMargin;o.lost+=h.lost;o.extra+=h.extra;o.profit+=h.profit;o.missed+=h.missed;o.margin+=h.margin;o.hold+=h.hold;o.woff+=h.woff;o.cancelCost+=h.cancelCost;o.fixed+=h.fixed;o.delivered+=h.delivered}
+  return o;
+}
+/* Was wirklich los war, und was eine gute Reaktion gewesen wäre */
+function eventReview(){
+  const H=G.history,d=SC.dem,s=SC.sup,out=[];
+  const seg=(a,b)=>H.filter(h=>h.round>=a&&h.round<=b);
+  const sumUp=S=>S.length?` In diesen Wochen: ${sk(S.reduce((a,h)=>a+h.profit,0)/S.length)} Gewinn pro Woche, ${S.reduce((a,h)=>a+h.missed+h.lost,0)} verlorene Kunden.`:' So weit kam euer Spiel nicht.';
+  if(d.type!=='none'){const L=lname(d.line),w=d.start;
+    const truth={hype:`Ein echter Hype um ${L}: drei starke Wochen ab Woche ${w}.`,flash:`Ein Strohfeuer bei ${L}: Nur Woche ${w} war stark, danach kamen weniger Bestellungen als normal.`,trend:`Ein dauerhafter Trend bei ${L}: Die Nachfrage stieg ab Woche ${w} und blieb oben.`,slump:`Eine Flaute bei ${L}: drei schwache Wochen ab Woche ${w}.`,bulk:`Ein Grossauftrag: ${BULK_N[d.line]} ${L}-Bikes in Woche ${w}, Lieferfrist 3 Wochen.`}[d.type];
+    const tip={hype:'Gut reagiert hat, wer früh Vorrat aufbaute, die Montage verstärkte (Zusatzschicht, Vorfahrt) und nach dem Hype wieder abbaute.',flash:'Gut reagiert hat, wer ruhig blieb oder mit dem Insider-Anruf nachfragte, statt gross aufzustocken.',trend:'Gut reagiert hat, wer den Vorrat dauerhaft anhob und im nächsten Fenster den CODP prüfte.',slump:'Gut reagiert hat, wer den Vorrat sofort senkte und das Lager mit Blitz-Rabatt oder Retouren-Deal leerte.',bulk:'Gut reagiert hat, wer vorarbeitete (Vorarbeiten, mehr Vorrat) und die Montage in der Auftragswoche verstärkte.'}[d.type];
+    out.push(`<b>Nachfrage:</b> ${truth} ${tip}${sumUp(seg(w,Math.min(12,w+2)))}`)}
+  {const K=KNAME[s.comp],S=CFG.suppliers[s.comp];
+    const truth={outLong:`${S} fiel von Woche ${s.start} bis ${s.end} aus. Keine ${K}.`,outShort:`${S} fiel in Woche ${s.start} und ${s.end} aus. Keine ${K}, aber nur kurz.`,delay:`${K} brauchten von Woche ${s.start} bis ${s.end} doppelt so lange.`,false:`Die Warnung von ${S} in Woche ${s.warn} war ein Fehlalarm. Es passierte nichts.`,badBatch:`${S} rief in Woche ${s.start} eine Charge zurück. 60 % der ${K} im Lager waren weg.`}[s.type];
+    const tip={outLong:'Gut reagiert hat, wer nach der Warnung sofort das richtige Teil hamsterte oder schon vorher einen Puffer hatte. Bei Teilen mit 3 bis 4 Wochen Lieferzeit kam jede späte Bestellung zu spät.',outShort:'Ein Vorrat von ein bis zwei Wochen reichte. Grosses Hamstern war nicht nötig.',delay:'Gut reagiert hat, wer den Vorrat für diese Wochen anhob oder eine Eilbestellung spielte.',false:'Gut reagiert hat, wer nicht teuer hamsterte oder den Vorrat danach mit dem Retouren-Deal wieder abbaute. Der Insider-Anruf hätte es verraten.',badBatch:'Gut reagiert hat, wer sofort nachbestellte, am besten per Eilbestellung. Viel Vorrat von diesem Teil war hier sogar ein Nachteil.'}[s.type];
+    out.push(`<b>Lieferung:</b> ${truth} ${tip}${sumUp(seg(s.start,Math.min(12,Math.max(s.start,s.end)+1)))}`)}
+  const mt={flu:w=>`Grippewelle in Woche ${w} und ${w+1}: Die Montage schaffte ein Drittel weniger. Zusatzschicht oder Vorfahrt halfen.`,water:w=>`Wasserschaden ab Woche ${w}: 40 % des Lagers waren drei Wochen gesperrt. Wer viel Vorrat hielt, konnte nicht nachbestellen.`,fair:w=>`Velo-Messe in Woche ${w}: ein Viertel mehr Interessenten. Vorarbeiten oder eine Zusatzschicht machten daraus Umsatz.`,strike:w=>`Paket-Streik in Woche ${w}: 4 Tage längere Lieferung. Die Turbo-Montage hätte das abgefedert.`};
+  for(const m of SC.minor)out.push(`<b>Betrieb:</b> ${mt[m.type](m.week)}`);
+  const full=H.filter(h=>h.full).length;
+  if(full)out.push(`<b>Lager:</b> In ${full} Wochen war das Lager voll. Dann hatten neue Teile keinen Platz. Viel Vorrat bei einer Linie blockiert die anderen.`);
+  const ch=H.reduce((a,h)=>a+h.changed,0);
+  out.push(ch?`<b>Umstellungen:</b> Ihr habt ${ch}-mal einen CODP gewechselt. Das kostete ${kc(ch*CFG.changeCost*RULES.changeMult)} und jedes Mal eine schwächere Woche.`:'<b>Umstellungen:</b> Ihr habt nach Woche 1 keinen CODP mehr gewechselt.');
+  return out;
+}
+function end(){
+  const H=G.history,ids=G.ids,CL=CFG.lines,sum=runSummary();
+  let hit=0;
+  const rev=ROLES.map(role=>{const ch=TEAM[role],oks=H.map(h=>h.okc[role]),n=oks.filter(Boolean).length,y=n>=ch.need;if(y)hit++;
+    return `<div class="panel flat rev"><div class="top">${portrait(role,ch,y?'happy':'angry')}<div><span class="rolechip bg-${role}">${ROLE[role].n}</span><h3>${esc(ch.name)}</h3><div class="small"><b>${esc(ch.title)}</b></div></div></div>
+      <span class="bigstamp ${y?'y':'n'}">${y?'Ziel erreicht!':'Ziel verfehlt'}</span>
+      <p><b>Geheimes Ziel:</b> ${esc(ch.goal(G.ids.length))}</p>
+      <div><div class="small">Wochenziel erfüllt in <b>${n} von ${H.length} Wochen</b> (nötig: ${ch.need})</div><div class="weeks" style="margin-top:4px">${oks.map((o,i)=>`<i class="${o?'y':''}">${i+1}</i>`).join('')}</div></div></div>`}).join('');
+  const rt=tier(hit),a=G.bust?'red':ampel(G.cash);
+  const V=UI.cf?ids.map(id=>({id,v:verdict(id)})):[];
+  const good=V.find(x=>x.v.lvl===''),bad=V.find(x=>x.v.lvl==='crit')||V.find(x=>x.v.lvl==='warn');
+  const uni=ids.every(id=>mainStrat(id)===mainStrat(ids[0]));
+  const nCards=H.filter(h=>h.card).length;
+  const faz=[
+    good?`<b>Das lief gut:</b> ${CL[good.id].name} (meist ${mainStrat(good.id)}). ${good.v.t}`:'<b>Das lief gut:</b> Ihr habt weitergemacht, auch als es eng wurde. Bei jeder Linie wäre aber mehr möglich gewesen.',
+    bad?`<b>Das lief nicht rund:</b> ${CL[bad.id].name} (meist ${mainStrat(bad.id)}). ${bad.v.t}`:'<b>Das lief nicht rund:</b> Am CODP lag es nicht. Bei keiner Linie hätte eine feste Strategie viel mehr gebracht.',
+    uni?`<b>Merkt euch:</b> Ihr habt alle Linien fast immer gleich behandelt (${mainStrat(ids[0])}). Genau das ist die Falle bei Tulip. Jede Linie braucht ihren eigenen CODP.`:'<b>Merkt euch:</b> Jede Linie braucht ihren eigenen CODP. Und jedes Ereignis verschiebt, was richtig ist.',
+    nCards<=1?`<b>Karten:</b> Ihr habt ${nCards===0?'keine Karte':'nur eine Karte'} gespielt. Tildas Ziel ist ohne gut gesetzte Karten kaum zu schaffen.`:`<b>Karten:</b> Ihr habt ${nCards} Karten gespielt. Unten seht ihr, ob der Zeitpunkt gepasst hat.`
+  ];
+  const revTxt=hit===3?'Alle drei Ziele erreicht. Das schaffen nur wenige Teams.':hit===0?'Niemand hat sein Ziel erreicht. Wer hat hier eigentlich entschieden?':`${hit} von 3 Zielen erreicht. Typisch: Die Ziele ziehen in verschiedene Richtungen. Der CODP ist immer ein Kompromiss.`;
+  const perLine=UI.cf?ids.map(id=>{const cf=UI.cf[id],v=verdict(id),o=cf.own;
+    const row=(lab,a,own)=>`<tr class="${own?'own':''}"><td>${lab}</td><td class="n">${a.del==null?'–':f1(a.del)+' T'}</td><td class="n">${kc(a.cap)}</td><td class="n">${a.missed}</td><td class="n">${a.lost}</td><td class="n"><b>${sk(a.profit)}${a.bust?' (pleite)':''}</b></td></tr>`;
+    return `<div style="display:grid;gap:10px"><h4>${CL[id].name}</h4><div class="verdict"><i class="dot ${v.lvl}"></i><div><b>${esc(v.t)}</b></div></div>
+      <div class="scroll"><table class="tbl"><thead><tr><th>Was wäre wenn</th><th class="n">Ø Lieferzeit</th><th class="n">Ø Kapital</th><th class="n">Nicht bestellt</th><th class="n">Abgesprungen</th><th class="n">Gewinn Tulip</th></tr></thead><tbody>
+      ${row('Eure Entscheide',o,true)}${row('Immer MTS, 1 Woche Vorrat',cf.alts.MTS)}${row('Immer ATO, 1 Woche Vorrat',cf.alts.ATO)}${row('Immer MTO',cf.alts.MTO)}</tbody></table></div>
+      <p class="small">${PRINCIPLE[id]}</p></div>`}).join('<hr style="border:0;border-top:2px dashed var(--rule);width:100%">'):'';
+  const cardsPlayed=H.filter(h=>h.card).map(h=>{const c=CARDS[h.card.id];return `<li><b>Woche ${h.round}: ${c.name}</b>${h.card.line?' für '+CL[h.card.line].name:''}${h.card.part!=null?' ('+KNAME[h.card.part]+')':''} (${esc(TEAM[h.card.by].name)}). ${esc(c.effect)}${h.card.cost?' Kosten: '+money(h.card.cost)+'.':''} Gewinn dieser Woche: ${sk(h.profit)}.</li>`}).join('');
+  const unused=ROLES.flatMap(r=>TEAM[r].hand).filter(id=>!UI.used[id]).map(id=>CARDS[id].name);
+  const del=ids.map(id=>({n:CL[id].name,c:'s-'+id,v:pad12(H,h=>h.lines[id].avgDel)}));
+  const cap=ids.map(id=>({n:CL[id].name,c:'s-'+id,v:pad12(H,h=>h.lines[id].capital/1000)}));
+  const rol=ROLES.map(k=>({n:TEAM[k].name.split(' ')[0],c:'s-'+k,v:pad12(H,h=>Math.round(h.gz[k]*100))}));
+  const lostS=ids.map(id=>({n:CL[id].name,c:'s-'+id,v:pad12(H,h=>h.lines[id].lostN)}));
+  const cash=[{n:'Kasse',c:'s-own',v:pad12(H,h=>h.cash/1000)}];
+  const grid=`<div class="dec-row"><span class="nm"></span>${H.map(h=>`<span class="h">${h.round}</span>`).join('')}</div>`+ids.map(id=>`<div class="dec-row"><span class="nm">${CL[id].name}</span>${H.map(h=>{const L=h.lines[id];return `<span class="${L.strat}">${L.strat}${L.strat==='MTO'?'':L.safety}</span>`}).join('')}</div>`).join('');
+  const prev=UI.runs.length?UI.runs[UI.runs.length-1]:null;
+  const cmp=prev?`<details class="deep" open><summary><h3>Vergleich mit dem Durchgang davor</h3></summary><div class="in"><div class="scroll"><table class="tbl"><thead><tr><th></th><th class="n">Vorher</th><th class="n">Jetzt</th></tr></thead><tbody>
+    <tr class="own"><td>Kasse am Schluss</td><td class="n">${kc(prev.cash)}${prev.bust?' (pleite)':''}</td><td class="n">${kc(sum.cash)}${sum.bust?' (pleite)':''}</td></tr>
+    ${ids.map(id=>`<tr><td>Ø Lieferzeit ${CL[id].name}</td><td class="n">${prev.lines[id]&&prev.lines[id].del!=null?f1(prev.lines[id].del)+' T':'–'}</td><td class="n">${sum.lines[id].del!=null?f1(sum.lines[id].del)+' T':'–'}</td></tr>`).join('')}
+    <tr><td>Ø Kapital im Lager</td><td class="n">${kc(prev.cap)}</td><td class="n">${kc(sum.cap)}</td></tr><tr><td>Verlorene Kunden</td><td class="n">${prev.lostN}</td><td class="n">${sum.lostN}</td></tr><tr><td>Entgangene Marge</td><td class="n">${kc(prev.lostMargin)}</td><td class="n">${kc(sum.lostMargin)}</td></tr><tr><td>Sonderkosten</td><td class="n">${kc(prev.extra)}</td><td class="n">${kc(sum.extra)}</td></tr></tbody></table></div></div></details>`:'';
+  return `<section class="panel" style="display:grid;gap:14px"><div style="display:grid;gap:10px;justify-items:start"><span class="eyebrow ${rt.c==='y'?'t-good':rt.c==='n'?'t-crit':'t-warn'}">${G.bust?'Vorzeitiges Ende':'Geschafft'}: ${H.length} Wochen Tulip Bikes</span><h2>Euer Ergebnis</h2><span class="bigstamp ${rt.c}">${rt.t}</span><p style="font-size:17px">${rt.d}</p></div>
+      <div class="big4"><div class="stat a-${a}"><span class="v">${f0(G.cash/1000)}k</span><span class="l">CHF in der Kasse<br><span class="mute">Start: CHF 30k</span></span></div>
+        <div class="stat"><span class="v">${f0(cashTarget()/1000)}k</span><span class="l">Tildas Ziel<br><span class="mute">${a==='green'?'erreicht':'verfehlt um '+kc(cashTarget()-G.cash)}</span></span></div>
+        <div class="stat ${sum.profit<0?'a-red':''}"><span class="v">${sk(sum.profit)}</span><span class="l">CHF Gewinn<br><span class="mute">in ${wk(H.length)}</span></span></div>
+        <div class="stat ${sum.lostN>40?'a-red':''}"><span class="v">${sum.lostN}</span><span class="l">Verlorene Kunden<br><span class="mute">${kc(sum.lostMargin)} entgangene Marge</span></span></div>
+        <div class="stat ${hit>=2?'a-green':''}"><span class="v">${hit}/3</span><span class="l">geheime Ziele erreicht<br><span class="mute">für den Sieg nötig: 2</span></span></div></div>
+      <ul class="plain">${faz.map(f=>`<li>${f}</li>`).join('')}</ul></section>
+    <section class="panel" style="display:grid;gap:14px"><div><h3>Die geheimen Ziele werden aufgedeckt</h3><p style="margin-top:4px">${revTxt}</p></div><div class="reveal">${rev}</div></section>
+    ${cmp}
+    <h2 style="margin-top:6px">Mehr verstehen</h2>
+    <details class="deep" open><summary><h3>Was wirklich los war</h3></summary><div class="in"><p>Jetzt wird aufgedeckt, was hinter den Nachrichten steckte und was eine gute Reaktion gewesen wäre.</p><ul class="plain">${eventReview().map(n=>`<li>${n}</li>`).join('')}</ul></div></details>
+    <details class="deep"><summary><h3>Tildas Schlussrechnung: Wo blieb das Geld?</h3></summary><div class="in">
+      <div><h4>Kasse im Verlauf (CHF Tausend)</h4><p class="small mute">Orange: Nachfrage-Ereignis. Rot: Liefer-Ereignis.</p>${chart(cash,{unit:'k',label:'Kasse pro Woche',hlines:[{v:cashTarget()/1000,t:'Tildas Ziel',col:'#1E9E57'},{v:CFG.startCash/1000,t:'Start',col:'#8A8F98'}]})}</div>
+      <div class="scroll">${receipt({placed:sum.placed,margin:sum.margin,fixed:sum.fixed,capital:sum.cap,hold:sum.hold,woff:sum.woff,lost:sum.lost,cancelCost:sum.cancelCost,extra:sum.extra,profit:sum.profit,lostN:sum.lostN,lostMargin:sum.lostMargin,weeks:H.length})}</div>
+      <p class="small">${sum.lostN} Kunden gingen verloren: ${sum.missed} haben gar nicht bestellt, ${sum.lost} sind nach der Bestellung abgesprungen. Das sind die stillen Verluste: Sie tauchen in keiner Reklamation auf, fehlen aber in der Kasse. Entgangene Marge: ${kc(sum.lostMargin)}.</p>
+      <p class="small">Tildas Ziel für eure Geschichte: ${kc(GOAL.goal)} Gewinn. Die beste feste Einstellung ohne jede Reaktionskarte hätte ${kc(GOAL.ref)} gebracht.</p></div></details>
+    ${perLine?`<details class="deep"><summary><h3>Linie für Linie: Was wäre wenn?</h3></summary><div class="in"><p>Wir haben euer Spiel nochmals durchgerechnet. Gleiche Wochen, gleiche Karten, aber jeweils eine Linie mit einer festen Strategie. «Gewinn Tulip» zeigt den Gewinn der ganzen Firma.</p>${perLine}</div></details>`:''}
+    <details class="deep"><summary><h3>Eure Reaktionskarten</h3></summary><div class="in">${cardsPlayed?`<ul class="plain">${cardsPlayed}</ul>`:'<p>Ihr habt keine einzige Karte gespielt.</p>'}${unused.length?`<p class="small"><b>Nicht gespielt:</b> ${unused.join(', ')}.</p>`:''}<p class="small"><b>Karten kaufen Zeit. Sie ersetzen aber keinen passenden CODP: Eine Zusatzschicht hilft nicht, wenn die Teile fehlen.</b></p></div></details>
+    <details class="deep"><summary><h3>Verlauf in Bildern</h3></summary><div class="in">
+      <div><h4>Verlorene Kunden pro Linie</h4><p class="small mute">Nicht bestellt oder abgesprungen, pro Woche.</p>${chart(lostS,{label:'Verlorene Kunden pro Woche und Linie'})}</div>
+      <div><h4>Lieferzeit pro Linie (Tage)</h4>${chart(del,{unit:' T',label:'Lieferzeit pro Woche und Linie'})}</div>
+      <div><h4>Kapital im Lager pro Linie (CHF Tausend)</h4>${chart(cap,{unit:'k',label:'Kapital pro Woche und Linie'})}</div>
+      <div><h4>Wie nah waren die Figuren an ihrem Wochenziel?</h4><p class="small mute">100 heisst: Wochenziel erfüllt.</p>${chart(rol,{label:'Nähe zum Wochenziel pro Woche und Figur'})}</div>
+      <div><h4>Eure Entscheide</h4><p class="small mute">CODP und Vorrat in Wochen.</p><div class="scroll"><div class="grid-dec" style="min-width:560px">${grid}</div></div></div></div></details>
+    <details class="deep"><summary><h3>Merkblatt: Wann passt welcher CODP?</h3></summary><div class="in">${stratPanels()}<p><b>Faustregel:</b> Je näher der CODP beim Kunden, desto schneller die Lieferung und desto mehr Kapital im Lager. Ereignisse verschieben den besten Punkt: Vor einem Lieferausfall ist Vorrat Gold wert, in einer Flaute ist er Ballast.</p></div></details>
+    <details class="deep"><summary><h3>Fragen fürs Debriefing</h3></summary><div class="in"><div class="phase">
+      <div><span class="eyebrow">1: Gefühle</span><ul><li>Wie war es, ein geheimes Ziel zu haben?</li><li>Wann hast du dich über das Team geärgert?</li></ul></div>
+      <div><span class="eyebrow">2: Ereignisse</span><ul><li>Was habt ihr in den Fenstern entschieden? Warum?</li><li>Welche Karte kam zu früh, welche zu spät?</li><li>Welche Nachricht habt ihr falsch gedeutet?</li></ul></div>
+      <div><span class="eyebrow">3: Erkenntnisse</span><ul><li>Warum passt für Basic und Custom nicht derselbe CODP?</li><li>Wann schützt Vorrat, und was kostet er?</li><li>Wie haben die Stärken und Schwächen eures Teams eure Wahl verändert?</li></ul></div>
+      <div><span class="eyebrow">4: Transfer</span><ul><li>Was macht ihr im nächsten Spiel anders?</li><li>Wo streiten Sales, Operations und Einkauf im echten Leben genauso?</li></ul></div></div></div></details>
+    <div class="bar"><div><span class="hint">Nochmals: gleiche Geschichte, gleiche Figuren. Neues Spiel: alles neu.</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" data-act="again">Nochmals</button><button class="btn" data-act="home">Neues Spiel</button></span></div></div>`;
+}
+
+/* ---------- Steuerung ---------- */
+function render(keep){
+  const app=document.getElementById('app');
+  if(MODE==='card'){app.innerHTML=WOB+`<div class="wrap narrow">${cardMode()}</div>`;if(!keep)window.scrollTo(0,0);return}
+  const body={title,codp:codpScreen,team:teamScreen,plan,result,end}[UI.screen]();
+  app.innerHTML=WOB+`<div class="wrap">${rail()}${body}</div>${overlay()}`;
+  if(!keep)window.scrollTo(0,0);
+}
+function begin(){
+  if(!GOAL)GOAL=tildaGoal(OPTS);
+  G=newGame(OPTS);UI.dec={};UI.used={};UI.pick=null;UI.cf=null;
+  for(const id of G.ids)UI.dec[id]={strat:G.lines[id].strat,safety:Math.max(G.lines[id].safety,RULES.minSafety)};
+  UI.screen='plan';UI.showRound=1;render();
+}
+function refreshTray(){
+  const t=document.getElementById('tray');if(t)t.outerHTML=tray();
+  const s=pickState(),b=document.getElementById('playbtn'),h=document.getElementById('barhint');
+  if(b)b.disabled=!s.ok;if(h)h.textContent=s.txt;
+}
+function route(){
+  const h=parseHash();
+  if(h){MODE='card';const st=loadCard();
+    if(h.code){CARD.code=h.code;CARD.role=st&&st.code===h.code?st.role:null}
+    else if(st){CARD.code=st.code;CARD.role=st.role}
+  }else MODE='game';
+  render();
+}
+function setHash(v){try{if(v)location.hash=v;else history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function selectText(id){try{const r=document.createRange();r.selectNodeContents(document.getElementById(id));const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e){}}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,v=t.dataset.v;
+  switch(a){
+    case 'mid':UI.withMid=v==='1';if(UI.code)setCode(newCode());render(true);break;
+    case 'to-codp':UI.screen='codp';render();break;
+    case 'to-team':if(!UI.code)setCode(newCode());UI.screen='team';render();break;
+    case 'recode':setCode(newCode());UI.copied=false;render(true);break;
+    case 'copy':{const done=()=>{UI.copied=true;t.textContent='Kopiert'};
+      try{navigator.clipboard.writeText(joinLink()).then(done,()=>selectText('linktxt'))}catch(err){selectText('linktxt')}break}
+    case 'peek':UI.peek=v;UI.peekOpen=false;render(true);break;
+    case 'peek-open':UI.peekOpen=true;render(true);break;
+    case 'peek-close':UI.peek=null;UI.peekOpen=false;render(true);break;
+    case 'rules':UI.rules=true;render(true);break;
+    case 'rules-close':UI.rules=false;render(true);break;
+    case 'begin':begin();break;
+    case 'again':UI.runs.push(runSummary());begin();break;
+    case 'home':UI.runs=[];UI.code=null;G=null;GOAL=null;UI.screen='title';render();break;
+    case 'strat':{const id=t.dataset.line;if(!isWin(G.round))break;UI.dec[id].strat=v;document.getElementById('line-'+id).outerHTML=lineCard(id);break}
+    case 'card':UI.pick={id:v,role:t.dataset.role,line:null,part:null,locked:v==='call'};refreshTray();break;
+    case 'cardline':if(UI.pick){UI.pick.line=v;refreshTray()}break;
+    case 'cardpart':if(UI.pick){UI.pick.part=+v;refreshTray()}break;
+    case 'uncard':UI.pick=null;refreshTray();break;
+    case 'play':{const s=pickState();if(!s.ok)break;const p=UI.pick?{id:UI.pick.id,line:UI.pick.line||undefined,part:UI.pick.part==null?undefined:UI.pick.part,by:UI.pick.role}:null;
+      const h=playRound(G,UI.dec,p);finishRound(h);if(p)UI.used[p.id]=h.round;UI.pick=null;
+      for(const id of G.ids){UI.dec[id].strat=G.lines[id].strat;UI.dec[id].safety=G.lines[id].safety}
+      UI.screen='result';UI.showRound=h.round;render();break}
+    case 'next':if(G.round>CFG.rounds||G.bust){try{UI.cf=computeCF()}catch(err){UI.cf=null}UI.screen='end';UI.showRound=CFG.rounds}else{UI.screen='plan';UI.showRound=G.round}render();break;
+    case 'c-open':MODE='card';{const st=loadCard();if(st){CARD.code=st.code;CARD.role=st.role}}setHash('karte');render();break;
+    case 'c-home':MODE='game';setHash('');render();break;
+    case 'c-code':{const el=document.getElementById('codein'),val=(el?el.value:'').trim();
+      if(/^\d{4}$/.test(val)&&+val>=1000){CARD.code=+val;CARD.role=null;CARD.err=''}else CARD.err='Der Code hat genau 4 Ziffern. Schau nochmals auf den gemeinsamen Bildschirm.';
+      render();break}
+    case 'c-role':CARD.role=v;saveCard();render();break;
+    case 'c-reset':CARD.code=null;CARD.role=null;CARD.err='';saveCard();render();break;
+  }
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.type==='range'&&t.dataset.line){UI.dec[t.dataset.line].safety=+t.value;t.closest('.slider').querySelector('b').textContent=wk(+t.value)+' Nachfrage';const n=document.getElementById('sc-'+t.dataset.line);if(n)n.innerHTML=stockNote(t.dataset.line)}
+  else if(t.id==='linkin'){UI.link=t.value.trim();UI.copied=false;const l=joinLink(),q=document.querySelector('.qr'),x=document.getElementById('linktxt');if(x)x.textContent=l;if(q)q.innerHTML=qrSvg(l)||'<span class="small">Kein QR-Code verfügbar.</span>'}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='codein'){const b=document.querySelector('[data-act="c-code"]');if(b)b.click()}});
+window.addEventListener('hashchange',()=>{const h=parseHash();if((h&&MODE!=='card')||(!h&&MODE==='card'&&location.hash===''))route()});
+route();
+
+</script>
+</body></html>
